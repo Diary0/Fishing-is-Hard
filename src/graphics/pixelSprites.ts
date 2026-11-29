@@ -5,6 +5,7 @@ import {
   EquippedWardrobe,
   FishSpecies,
   FishingPhase,
+  GearItemDefinition,
 } from '../types/game';
 
 /** Helper to draw crisp integer pixel rectangles */
@@ -43,14 +44,14 @@ export function drawChibiCharacter(
   wardrobe: EquippedWardrobe,
   options?: {
     phase?: FishingPhase;
-    rodLevel?: number;
+    rodColor?: string;
     timeSec?: number;
     hideRod?: boolean;
     facingBoatSeat?: boolean;
   }
 ) {
   const phase = options?.phase ?? 'idle';
-  const rodLevel = options?.rodLevel ?? 1;
+  const rodColor = options?.rodColor ?? '#a8733e';
   const timeSec = options?.timeSec ?? 0;
   const hideRod = options?.hideRod ?? false;
 
@@ -116,15 +117,26 @@ export function drawChibiCharacter(
 
   // --- Neck & Chibi Head ---
   const headY = y - 26 + breathe;
-  // Outline
-  px(ctx, x - 6, headY, 12, 11, outline);
-  px(ctx, x - 5, headY - 1, 10, 12, outline);
-  // Face fill
-  px(ctx, x - 5, headY + 1, 10, 9, skin);
-  px(ctx, x - 4, headY, 8, 10, skin);
-  // Jaw subtle shading
-  px(ctx, x - 5, headY + 8, 10, 2, skinShadow);
-  px(ctx, x - 4, headY + 9, 8, 1, skinShadow);
+  if (isFemale) {
+    // Clean, soft female chibi head silhouette with NO dark chin/jawline border
+    px(ctx, x - 6, headY, 12, 9, outline); // side outlines from headY..headY+8
+    px(ctx, x - 5, headY - 1, 10, 10, outline); // crown outline & lower cheeks
+    // Clean skin-tone face fill through the chin (no beard/stubble shading)
+    px(ctx, x - 5, headY + 1, 10, 8, skin);
+    px(ctx, x - 4, headY, 8, 10, skin);
+    // Subtle, soft 1-pixel neck shadow centered beneath the head
+    px(ctx, x - 2, headY + 10, 4, 1, skinShadow);
+  } else {
+    // Classic male chibi head outline & subtle jawline shading
+    px(ctx, x - 6, headY, 12, 11, outline);
+    px(ctx, x - 5, headY - 1, 10, 12, outline);
+    // Face fill
+    px(ctx, x - 5, headY + 1, 10, 9, skin);
+    px(ctx, x - 4, headY, 8, 10, skin);
+    // Jaw subtle shading
+    px(ctx, x - 5, headY + 8, 10, 2, skinShadow);
+    px(ctx, x - 4, headY + 9, 8, 1, skinShadow);
+  }
   // Warm rosy cheek (slightly softer blush for female)
   px(ctx, x + 2, headY + 6, 2, 1, isFemale ? '#eb9491' : '#e68c85');
   px(ctx, x - 3, headY + 6, isFemale ? 2 : 1, 1, isFemale ? '#eb9491' : '#e68c85');
@@ -195,13 +207,15 @@ export function drawChibiCharacter(
 
   // Draw fishing rod if not hidden (e.g. in boat)
   if (!hideRod) {
-    return drawFishingRod(ctx, handX + 1, handY, rodLevel, phase, timeSec);
+    return drawFishingRod(ctx, handX + 1, handY, rodColor, phase, timeSec);
   }
   return { tipX: handX + 1, tipY: handY };
 }
 
 function getSleeveColor(topId: string): string {
   switch (topId) {
+    case 'top_blouse':
+      return '#f2a2b3';
     case 'top_sweater':
       return '#4876a8';
     case 'top_flannel':
@@ -231,6 +245,15 @@ function drawShoesLayer(
   px(ctx, x + 1, y, 5, 4, outline);
 
   switch (shoesId) {
+    case 'shoes_flats':
+      // Cute red Mary Janes / flats with cream sock peek & strap
+      px(ctx, x - 4, y + 1, 3, 1, '#fff5e6');
+      px(ctx, x + 2, y + 1, 3, 1, '#fff5e6');
+      px(ctx, x - 4, y + 2, 4, 1, '#c93842');
+      px(ctx, x + 2, y + 2, 4, 1, '#c93842');
+      px(ctx, x - 3, y + 1, 2, 1, '#c93842');
+      px(ctx, x + 3, y + 1, 2, 1, '#c93842');
+      break;
     case 'shoes_sandals':
       px(ctx, x - 4, y + 1, 3, 1, skin);
       px(ctx, x + 2, y + 1, 3, 1, skin);
@@ -274,7 +297,7 @@ function drawBottomLayer(
   outline: string,
   isFemale = false
 ) {
-  if (isFemale && bottomId !== 'bottom_skirt') {
+  if (isFemale && bottomId !== 'bottom_skirt' && bottomId !== 'bottom_skirt_starter') {
     // Slightly sleeker waist contour on female silhouette
     px(ctx, x - 4, y, 8, 2, outline);
     px(ctx, x - 5, y + 2, 10, 5, outline);
@@ -287,6 +310,15 @@ function drawBottomLayer(
       px(ctx, x - 4, y + 1, 8, 3, '#8c5e35');
       px(ctx, x - 4, y + 1, 8, 1, '#a87648');
       // bare legs below shorts
+      px(ctx, x - 4, y + 4, 3, 2, skin);
+      px(ctx, x + 1, y + 4, 3, 2, skin);
+      break;
+    case 'bottom_skirt_starter':
+      // Cute crimson/berry pleated skirt
+      px(ctx, x - 6, y + 1, 12, 4, outline);
+      px(ctx, x - 5, y + 1, 10, 3, '#b83b4a');
+      px(ctx, x - 3, y + 1, 1, 3, '#822330');
+      px(ctx, x + 2, y + 1, 1, 3, '#822330');
       px(ctx, x - 4, y + 4, 3, 2, skin);
       px(ctx, x + 1, y + 4, 3, 2, skin);
       break;
@@ -342,6 +374,13 @@ function drawTopLayer(
     px(ctx, x - (halfW + 1), y, fullW + 2, 8, outline);
 
     switch (topId) {
+      case 'top_blouse':
+        // Pastel pink blouse with soft cream Peter Pan collar & subtle bow
+        px(ctx, x - halfW, y + 1, fullW, 6, '#f2a2b3');
+        px(ctx, x - halfW, y + 6, fullW, 1, '#d97e92');
+        px(ctx, x - 3, y + 1, 6, 2, '#fff5e6');
+        px(ctx, x - 1, y + 3, 2, 1, '#c94b63');
+        break;
       case 'top_sweater':
         px(ctx, x - halfW, y + 1, fullW, 6, '#4876a8');
         px(ctx, x - halfW, y + 1, fullW, 1, '#6c99c9');
@@ -523,19 +562,10 @@ function drawFishingRod(
   ctx: CanvasRenderingContext2D,
   handX: number,
   handY: number,
-  rodLevel: number,
+  color: string,
   phase: FishingPhase,
   timeSec: number
 ): { tipX: number; tipY: number } {
-  const rodColors = [
-    '#a8733e', // Lv 1 Bamboo
-    '#7a4a24', // Lv 2 Oak
-    '#b5c4d1', // Lv 3 Silver
-    '#434b59', // Lv 4 Carbon
-    '#e37868', // Lv 5 Coral
-    '#79e6f2', // Lv 6 Starlight
-  ];
-  const color = rodColors[Math.max(0, Math.min(rodColors.length - 1, rodLevel - 1))];
 
   // Angle rod based on phase
   let tipDx = 24;
@@ -1002,12 +1032,11 @@ export function drawClothingIcon(
 }
 
 /**
- * Draws a crisp pixel icon for Rod, Reel, or Bait upgrades in Market
+ * Draws a crisp 16-bit pixel icon for any individual Rod, Hook, or Bait item in Market
  */
 export function drawGearIcon(
   ctx: CanvasRenderingContext2D,
-  type: 'rod' | 'reel' | 'bait',
-  level: number,
+  item: GearItemDefinition,
   sizePx: number
 ) {
   ctx.imageSmoothingEnabled = false;
@@ -1022,32 +1051,83 @@ export function drawGearIcon(
   ctx.scale(scale, scale);
 
   const out = '#261710';
-  const tierColors = ['#b88346', '#9e6b3b', '#9db3c2', '#526075', '#e37768', '#6be8f5'];
-  const col = tierColors[Math.max(0, Math.min(tierColors.length - 1, level - 1))];
+  const col = item.color;
+  const acc = item.accentColor;
 
-  if (type === 'rod') {
+  if (item.category === 'rod') {
     for (let i = 0; i < 12; i++) {
       px(ctx, 3 + i, 15 - i, 2, 2, out);
-      px(ctx, 3 + i, 15 - i, 1, 1, i < 3 ? '#5c361d' : col);
+      px(ctx, 3 + i, 15 - i, 1, 1, i < 3 ? '#5c361d' : i % 3 === 0 ? acc : col);
     }
-    // Line + hook
+    // Reel seat detail on higher tier rods
+    if (item.tier >= 2) {
+      px(ctx, 6, 13, 3, 3, out);
+      px(ctx, 7, 14, 1, 1, acc);
+    }
+    // Line + bobber
     px(ctx, 15, 5, 1, 8, '#e8f4fa');
-    px(ctx, 14, 13, 3, 2, '#d9483b');
-  } else if (type === 'reel') {
-    px(ctx, 5, 5, 10, 10, out);
-    px(ctx, 6, 6, 8, 8, col);
-    px(ctx, 8, 8, 4, 4, '#2e221b');
-    px(ctx, 9, 9, 2, 2, '#f5d469');
-    px(ctx, 14, 8, 4, 2, out);
-    px(ctx, 16, 6, 2, 3, '#f5d469');
+    px(ctx, 14, 13, 3, 2, item.tier >= 4 ? '#75f5ff' : '#d9483b');
+  } else if (item.category === 'hook') {
+    // Gleaming curved pixel fishing hook (Kanca)
+    px(ctx, 10, 3, 4, 3, out);
+    px(ctx, 11, 4, 2, 1, acc); // eyelet
+    px(ctx, 11, 6, 3, 8, out);
+    px(ctx, 12, 6, 1, 8, col); // shank
+    px(ctx, 6, 13, 8, 4, out);
+    px(ctx, 7, 14, 6, 2, col); // curve
+    px(ctx, 5, 10, 3, 5, out);
+    px(ctx, 6, 11, 1, 3, col); // hook tip
+    px(ctx, 7, 10, 2, 2, acc); // sharp barb shine
+    if (item.tier >= 3) {
+      // Extra metallic sparkle on Gold / Master hooks
+      px(ctx, 14, 7, 1, 1, '#ffffff');
+      px(ctx, 4, 9, 1, 1, acc);
+    }
   } else {
-    // Lucky lure / bait
-    px(ctx, 6, 6, 8, 8, out);
-    px(ctx, 7, 7, 6, 6, col);
-    px(ctx, 8, 8, 2, 2, '#ffffff');
-    px(ctx, 9, 3, 2, 3, '#f5d469');
-    px(ctx, 10, 14, 1, 3, out);
-    px(ctx, 11, 16, 2, 1, out);
+    // Distinct pixel icons for each Bait (Yem)
+    if (item.id === 'bait_worm') {
+      // Cute wiggly garden worm
+      px(ctx, 4, 11, 5, 4, out);
+      px(ctx, 7, 8, 6, 4, out);
+      px(ctx, 11, 10, 5, 4, out);
+      px(ctx, 5, 12, 3, 2, col);
+      px(ctx, 8, 9, 4, 2, col);
+      px(ctx, 12, 11, 3, 2, col);
+      px(ctx, 9, 9, 2, 1, acc);
+      px(ctx, 13, 11, 1, 1, acc);
+    } else if (item.id === 'bait_spoon') {
+      // Gleaming metallic spoon lure
+      px(ctx, 9, 3, 2, 3, '#f5d469');
+      px(ctx, 6, 6, 8, 9, out);
+      px(ctx, 7, 7, 6, 7, col);
+      px(ctx, 8, 8, 2, 4, acc);
+      px(ctx, 10, 11, 2, 2, '#e04f43');
+      px(ctx, 9, 15, 2, 3, out);
+      px(ctx, 11, 16, 2, 1, out);
+    } else if (item.id === 'bait_shrimp') {
+      // Plump curved shrimp bait
+      px(ctx, 5, 6, 8, 4, out);
+      px(ctx, 10, 8, 5, 6, out);
+      px(ctx, 7, 12, 6, 4, out);
+      px(ctx, 6, 7, 6, 2, col);
+      px(ctx, 11, 9, 3, 4, col);
+      px(ctx, 8, 13, 4, 2, col);
+      px(ctx, 8, 7, 1, 2, acc);
+      px(ctx, 12, 10, 1, 2, acc);
+      px(ctx, 6, 8, 1, 1, '#1c120d'); // eye
+      px(ctx, 4, 5, 2, 1, acc); // whisker
+    } else {
+      // Glowing Legendary Crystal Lure
+      px(ctx, 9, 2, 2, 3, '#f5d469');
+      px(ctx, 8, 5, 4, 11, out);
+      px(ctx, 6, 7, 8, 7, out);
+      px(ctx, 7, 8, 6, 5, col);
+      px(ctx, 9, 6, 2, 9, col);
+      px(ctx, 8, 8, 2, 3, acc);
+      px(ctx, 11, 11, 1, 1, '#ffffff');
+      px(ctx, 4, 6, 1, 1, acc);
+      px(ctx, 15, 13, 1, 1, acc);
+    }
   }
 
   ctx.restore();

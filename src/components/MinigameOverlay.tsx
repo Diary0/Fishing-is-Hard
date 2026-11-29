@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine';
-import { getReelDecayMultiplier, getRodBarHeight } from '../data/gameData';
-import { FishSpecies } from '../types/game';
+import {
+  getEquippedHookStats,
+  getEquippedRodStats,
+  LOCATIONS,
+} from '../data/gameData';
+import { FishSpecies, GearInventory, LocationId } from '../types/game';
 import { FishPixelSprite } from './PixelCanvasIcon';
 
 interface MinigameOverlayProps {
   fish: FishSpecies;
-  rodLevel: number;
-  reelLevel: number;
+  locationId: LocationId;
+  gearInventory: GearInventory;
   isHoldingRef: React.MutableRefObject<boolean>;
   onSuccess: () => void;
   onFail: () => void;
@@ -19,14 +23,22 @@ interface MinigameOverlayProps {
  */
 export const MinigameOverlay: React.FC<MinigameOverlayProps> = ({
   fish,
-  rodLevel,
-  reelLevel,
+  locationId,
+  gearInventory,
   isHoldingRef,
   onSuccess,
   onFail,
 }) => {
-  const barHeight = getRodBarHeight(rodLevel); // 0.26..0.52
-  const decayMult = getReelDecayMultiplier(reelLevel);
+  const rodStats = getEquippedRodStats(gearInventory);
+  const hookStats = getEquippedHookStats(gearInventory);
+
+  const barHeight = rodStats.barHeight;
+  const rodStability = rodStats.stability;
+  const decayMult = hookStats.decayMultiplier;
+  const hookStab = hookStats.fishAgilityMultiplier;
+  const hookFill = hookStats.fillMultiplier;
+  const regionMult =
+    LOCATIONS.find((l) => l.id === locationId)?.difficultyMultiplier ?? 1.0;
 
   const [barBottom, setBarBottom] = useState(0.18);
   const [fishPos, setFishPos] = useState(0.35);
@@ -50,26 +62,28 @@ export const MinigameOverlay: React.FC<MinigameOverlayProps> = ({
     let rafId = 0;
 
     const diff = fish.difficulty; // 0.25..0.94
+    // Effective agility scales up across higher-tier regions and is calmed by equipped Hook
+    const agility = Math.max(0.6, regionMult * hookStab);
 
     const pickNextFishTarget = (current: number): number => {
       switch (fish.behavior) {
         case 'steady': {
-          const delta = (Math.random() - 0.5) * (0.35 + diff * 0.25);
+          const delta = (Math.random() - 0.5) * (0.35 + diff * 0.25) * Math.min(1.4, agility);
           return Math.max(0.08, Math.min(0.9, current + delta));
         }
         case 'floater': {
-          // Prefers upper water column
-          return Math.max(0.35, Math.min(0.92, 0.5 + Math.random() * 0.42));
+          return Math.max(0.32, Math.min(0.92, 0.48 + Math.random() * 0.44));
         }
         case 'sinker': {
-          // Heavy pull toward bottom with sudden upward jolts
           return Math.random() < 0.72
             ? 0.06 + Math.random() * 0.34
-            : 0.45 + Math.random() * 0.38;
+            : 0.45 + Math.random() * 0.4;
         }
         case 'darting': {
-          // Sharp jumps across the column
-          const jump = (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.36);
+          const jump =
+            (Math.random() > 0.5 ? 1 : -1) *
+            (0.28 + Math.random() * 0.36) *
+            Math.min(1.35, agility);
           return Math.max(0.07, Math.min(0.92, current + jump));
         }
         case 'chaotic':
@@ -84,16 +98,18 @@ export const MinigameOverlay: React.FC<MinigameOverlayProps> = ({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      // 1. Player green bar physics (rise while holding, gravity + gentle bounce at bottom)
-      const accel = isHoldingRef.current ? 2.45 : -2.15;
+      // 1. Player green bar physics (rod stability smooths bounce & improves responsive control)
+      const accel = isHoldingRef.current ? 2.48 + rodStability * 0.35 : -(2.15 + rodStability * 0.12);
       bVel += accel * dt;
-      bVel *= Math.pow(0.24, dt); // smooth water drag
+      const dampingBase = Math.max(0.09, 0.24 - rodStability * 0.14);
+      bVel *= Math.pow(dampingBase, dt);
       bBottom += bVel * dt;
 
       if (bBottom <= 0) {
         bBottom = 0;
+        const bounceCoeff = Math.max(0.1, 0.38 - rodStability * 0.36);
         if (bVel < -0.18) {
-          bVel = -bVel * 0.38; // satisfying bottom bounce
+          bVel = -bVel * bounceCoeff;
         } else {
           bVel = 0;
         }
@@ -102,22 +118,22 @@ export const MinigameOverlay: React.FC<MinigameOverlayProps> = ({
         if (bVel > 0) bVel = 0;
       }
 
-      // 2. Fish AI movement inside track
+      // 2. Fish AI movement inside track (scales with regional difficulty & hook stabilization)
       fTimer -= dt;
       if (fTimer <= 0) {
         fTarget = pickNextFishTarget(fPos);
         const baseInterval =
           fish.behavior === 'darting' || fish.behavior === 'chaotic'
-            ? 0.55 - diff * 0.22
-            : 1.05 - diff * 0.35;
-        fTimer = Math.max(0.28, baseInterval + Math.random() * 0.55);
+            ? (0.58 - diff * 0.22) / agility
+            : (1.08 - diff * 0.34) / agility;
+        fTimer = Math.max(0.2, baseInterval + Math.random() * (0.52 / agility));
       }
 
-      const fishSpeed = 1.15 + diff * 2.15;
+      const fishSpeed = (1.15 + diff * 2.15) * agility;
       const diffToTarget = fTarget - fPos;
       fVel += diffToTarget * fishSpeed * 3.8 * dt;
       fVel *= Math.pow(0.08, dt);
-      const maxFishVel = 0.55 + diff * 0.85;
+      const maxFishVel = (0.55 + diff * 0.85) * agility;
       fVel = Math.max(-maxFishVel, Math.min(maxFishVel, fVel));
       fPos = Math.max(0.05, Math.min(0.94, fPos + fVel * dt));
 
@@ -126,11 +142,11 @@ export const MinigameOverlay: React.FC<MinigameOverlayProps> = ({
       const inside = fPos >= bBottom - margin && fPos <= bBottom + barHeight + margin;
 
       if (inside) {
-        const fillRate = 0.28 + (1 - diff) * 0.08;
+        const fillRate = (0.26 + (1 - diff) * 0.08) * hookFill;
         prog = Math.min(1, prog + fillRate * dt);
         soundEngine.playReelTick(prog);
       } else {
-        const drainRate = (0.17 + diff * 0.11) * decayMult;
+        const drainRate = (0.16 + diff * 0.11) * Math.sqrt(regionMult) * decayMult;
         prog = Math.max(0, prog - drainRate * dt);
       }
 
@@ -158,7 +174,7 @@ export const MinigameOverlay: React.FC<MinigameOverlayProps> = ({
       doneRef.current = true;
       cancelAnimationFrame(rafId);
     };
-  }, [fish, barHeight, decayMult, isHoldingRef, onSuccess, onFail]);
+  }, [fish, barHeight, rodStability, decayMult, hookStab, hookFill, regionMult, isHoldingRef, onSuccess, onFail]);
 
   const barHeightPct = `${(barHeight * 100).toFixed(1)}%`;
   const barBottomPct = `${(barBottom * 100).toFixed(1)}%`;

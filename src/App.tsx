@@ -21,9 +21,13 @@ import { ShopPanel } from './components/ShopPanel';
 import { WardrobePanel } from './components/WardrobePanel';
 import {
   createInitialSaveData,
-  GEAR_UPGRADES,
+  getEquippedBaitStats,
+  getEquippedHookStats,
+  getEquippedRodStats,
+  getGearUpgradePrice,
   getXpForNextLevel,
   LOCATIONS,
+  migrateGearInventory,
   SAVE_STORAGE_KEY,
   selectFishForCatch,
   TIME_LABELS,
@@ -31,6 +35,7 @@ import {
 } from './data/gameData';
 import {
   createInitialSceneEntities,
+  getSceneBackdropColor,
   renderGameScene,
   SceneState,
   spawnSplashParticles,
@@ -41,10 +46,12 @@ import {
   CharacterAppearance,
   ClothingItem,
   ClothingSlot,
+  EquippedWardrobe,
   FishingPhase,
   FishSpecies,
   FloatingText,
   GameTab,
+  GearItemDefinition,
   LocationId,
   SaveData,
   TimeOfDay,
@@ -61,7 +68,8 @@ function loadSaveData(): SaveData {
     if (!raw) return createInitialSaveData();
     const parsed = JSON.parse(raw) as Partial<SaveData>;
     const fallback = createInitialSaveData();
-    return {
+    const migratedGearInventory = migrateGearInventory(parsed);
+    const merged: SaveData = {
       ...fallback,
       ...parsed,
       appearance: { ...fallback.appearance, ...(parsed.appearance ?? {}) },
@@ -69,12 +77,14 @@ function loadSaveData(): SaveData {
         ...fallback.equippedWardrobe,
         ...(parsed.equippedWardrobe ?? {}),
       },
-      gear: { ...fallback.gear, ...(parsed.gear ?? {}) },
+      gearInventory: migratedGearInventory,
       encyclopedia: parsed.encyclopedia ?? {},
       ownedClothing: Array.isArray(parsed.ownedClothing)
         ? Array.from(new Set([...fallback.ownedClothing, ...parsed.ownedClothing]))
         : fallback.ownedClothing,
     };
+    delete merged.gear;
+    return merged;
   } catch {
     return createInitialSaveData();
   }
@@ -128,7 +138,7 @@ export default function App() {
     }
   }, [save]);
 
-  // Sync mute & weather to procedural sound engine
+  // Sync mute, weather, location, and time of day to procedural sound engine
   useEffect(() => {
     soundEngine.setMuted(save.muted);
   }, [save.muted]);
@@ -137,15 +147,23 @@ export default function App() {
     soundEngine.setWeather(weather);
   }, [weather]);
 
+  useEffect(() => {
+    soundEngine.setLocation(save.currentLocation);
+  }, [save.currentLocation]);
+
+  useEffect(() => {
+    soundEngine.setTimeOfDay(timeOfDay);
+  }, [timeOfDay]);
+
   // Sync mutable save/phase props into sceneRef
   useEffect(() => {
     if (!sceneRef.current) return;
     sceneRef.current.location = save.currentLocation;
     sceneRef.current.appearance = save.appearance;
     sceneRef.current.wardrobe = save.equippedWardrobe;
-    sceneRef.current.rodLevel = save.gear.rod;
+    sceneRef.current.rodColor = getEquippedRodStats(save.gearInventory).item.color;
     sceneRef.current.phase = phase;
-  }, [save.currentLocation, save.appearance, save.equippedWardrobe, save.gear.rod, phase]);
+  }, [save.currentLocation, save.appearance, save.equippedWardrobe, save.gearInventory, phase]);
 
   const showToast = useCallback((msg: string, durationMs = 2600) => {
     setStatusMessage(msg);
@@ -186,39 +204,22 @@ export default function App() {
     const container = viewportContainerRef.current;
     if (!canvas || !container) return;
 
-    const updateVirtualResolution = () => {
-      const rect = container.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const prevH = virtualSizeRef.current.h;
-      const vw = 240;
-      const vh = Math.max(148, Math.min(460, Math.round((rect.height / rect.width) * vw)));
-      virtualSizeRef.current = { w: vw, h: vh };
-      canvas.width = vw;
-      canvas.height = vh;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-      // Keep bobber and underwater shadows proportionally positioned when canvas resizes
-      if (sceneRef.current && prevH > 0 && prevH !== vh) {
-        const ratio = vh / prevH;
-        const nextWaterY = Math.floor(vh * 0.56);
-        sceneRef.current.bobberY = Math.max(
-          nextWaterY + 10,
-          Math.min(vh - 16, Math.round(sceneRef.current.bobberY * ratio))
-        );
-        for (const s of sceneRef.current.shadows) {
-          s.y = Math.max(
-            nextWaterY + 10,
-            Math.min(vh - 8, s.y * ratio)
-          );
-        }
-      }
+    const computeVirtualSize = () => {
+      const rect = container.getBoundingClientRect();
+      const vw = 240;
+      const vh =
+        rect.width > 0 && rect.height > 0
+          ? Math.max(148, Math.min(460, Math.round((rect.height / rect.width) * vw)))
+          : virtualSizeRef.current.h;
+      return { w: vw, h: vh };
     };
 
-    updateVirtualResolution();
-    const observer = new ResizeObserver(updateVirtualResolution);
-    observer.observe(container);
-
-    const { w: initW, h: initH } = virtualSizeRef.current;
-    const entities = createInitialSceneEntities(initW, initH);
+    const initialSize = computeVirtualSize();
+    virtualSizeRef.current = initialSize;
+    const entities = createInitialSceneEntities(initialSize.w, initialSize.h);
 
     sceneRef.current = {
       location: save.currentLocation,
@@ -230,9 +231,9 @@ export default function App() {
       phase: 'idle',
       appearance: save.appearance,
       wardrobe: save.equippedWardrobe,
-      rodLevel: save.gear.rod,
-      bobberX: Math.floor(initW * 0.64),
-      bobberY: Math.floor(initH * 0.68),
+      rodColor: getEquippedRodStats(save.gearInventory).item.color,
+      bobberX: Math.floor(initialSize.w * 0.64),
+      bobberY: Math.floor(initialSize.h * 0.68),
       castProgress: 0,
       particles: [],
       ripples: [],
@@ -242,7 +243,48 @@ export default function App() {
       timeSec: 0,
     };
 
-    const ctx = canvas.getContext('2d');
+    const updateVirtualResolution = (forceRender = false) => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const prevH = virtualSizeRef.current.h;
+      const vw = 240;
+      const vh = Math.max(148, Math.min(460, Math.round((rect.height / rect.width) * vw)));
+      const sizeChanged = canvas.width !== vw || canvas.height !== vh;
+
+      if (!sizeChanged && !forceRender) return;
+
+      virtualSizeRef.current = { w: vw, h: vh };
+
+      // Keep bobber and underwater shadows proportionally positioned when canvas resizes
+      if (sceneRef.current && prevH > 0 && prevH !== vh) {
+        const ratio = vh / prevH;
+        const nextWaterY = Math.floor(vh * 0.56);
+        sceneRef.current.bobberY = Math.max(
+          nextWaterY + 10,
+          Math.min(vh - 16, Math.round(sceneRef.current.bobberY * ratio))
+        );
+        for (const s of sceneRef.current.shadows) {
+          s.y = Math.max(nextWaterY + 10, Math.min(vh - 8, s.y * ratio));
+        }
+      }
+
+      if (sizeChanged) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
+
+      // Immediately draw a full frame in the exact same tick so resizing never flickers blank/blue
+      if (sceneRef.current) {
+        ctx.imageSmoothingEnabled = false;
+        renderGameScene(ctx, sceneRef.current, vw, vh);
+      }
+    };
+
+    updateVirtualResolution(true);
+    const observer = new ResizeObserver(() => updateVirtualResolution(false));
+    observer.observe(container);
+
     let rafId = 0;
     let lastNow = performance.now();
 
@@ -323,6 +365,7 @@ export default function App() {
     soundEngine.playCast();
     clearFishingTimers();
 
+    const baitStats = getEquippedBaitStats(save.gearInventory);
     const { w: vw, h: vh } = virtualSizeRef.current;
     const targetX = Math.floor(vw * (0.56 + Math.random() * 0.2));
     const targetY = Math.floor(vh * (0.64 + Math.random() * 0.14));
@@ -365,14 +408,15 @@ export default function App() {
         }
         setPhase('waiting');
 
-        // Schedule suspenseful bite delay (2.2s - 5.2s)
-        const waitMs = 2200 + Math.random() * 3000;
+        // Schedule suspenseful bite delay, reduced by equipped Bait (Yem) & its level
+        const baseWaitMs = 2200 + Math.random() * 3000;
+        const waitMs = Math.max(850, Math.round(baseWaitMs * baitStats.waitMultiplier));
         biteTimerRef.current = window.setTimeout(() => {
           const fish = selectFishForCatch(
             save.currentLocation,
             timeOfDayRef.current,
             weatherRef.current,
-            save.gear.bait
+            baitStats.rarityBonus
           );
           setHookedFish(fish);
           setPhase('bite');
@@ -402,7 +446,7 @@ export default function App() {
     };
 
     castAnimRef.current = requestAnimationFrame(animateCast);
-  }, [phase, save.muted, save.currentLocation, save.gear.bait, clearFishingTimers, showToast]);
+  }, [phase, save.muted, save.currentLocation, save.gearInventory, clearFishingTimers, showToast]);
 
   const cancelWaiting = useCallback(() => {
     clearFishingTimers();
@@ -583,25 +627,77 @@ export default function App() {
 
   // --- SHOP, WARDROBE, LOCATIONS, SETTINGS HANDLERS ---
 
-  const handleBuyGear = useCallback(
-    (type: 'rod' | 'reel' | 'bait') => {
+  const handleBuyGearItem = useCallback(
+    (item: GearItemDefinition) => {
       soundEngine.initAndStart(save.muted);
-      const currentLv = save.gear[type];
-      const nextTier = GEAR_UPGRADES[type][currentLv];
-      if (!nextTier || save.gold < nextTier.price) return;
+      const alreadyOwned = (save.gearInventory.ownedLevels[item.id] ?? 0) > 0;
+      if (alreadyOwned || save.gold < item.buyPrice) return;
 
       soundEngine.playCoin();
       setSave((prev) => ({
         ...prev,
-        gold: prev.gold - nextTier.price,
-        gear: {
-          ...prev.gear,
-          [type]: nextTier.level,
+        gold: prev.gold - item.buyPrice,
+        gearInventory: {
+          equipped: {
+            ...prev.gearInventory.equipped,
+            [item.category]: item.id,
+          },
+          ownedLevels: {
+            ...prev.gearInventory.ownedLevels,
+            [item.id]: 1,
+          },
         },
       }));
-      showToast(`${nextTier.name} alındı!`);
+      showToast(`${item.name} alındı ve kuşanıldı!`);
     },
-    [save.muted, save.gear, save.gold, showToast]
+    [save.muted, save.gearInventory, save.gold, showToast]
+  );
+
+  const handleUpgradeGearItem = useCallback(
+    (item: GearItemDefinition) => {
+      soundEngine.initAndStart(save.muted);
+      const currentLv = save.gearInventory.ownedLevels[item.id] ?? 0;
+      if (currentLv <= 0 || currentLv >= item.maxLevel) return;
+      const cost = getGearUpgradePrice(item, currentLv);
+      if (save.gold < cost) return;
+
+      const nextLv = currentLv + 1;
+      soundEngine.playCoin();
+      setSave((prev) => ({
+        ...prev,
+        gold: prev.gold - cost,
+        gearInventory: {
+          ...prev.gearInventory,
+          ownedLevels: {
+            ...prev.gearInventory.ownedLevels,
+            [item.id]: nextLv,
+          },
+        },
+      }));
+      showToast(`${item.name} Sv. ${nextLv} seviyesine geliştirildi!`);
+    },
+    [save.muted, save.gearInventory, save.gold, showToast]
+  );
+
+  const handleEquipGearItem = useCallback(
+    (item: GearItemDefinition) => {
+      soundEngine.initAndStart(save.muted);
+      if ((save.gearInventory.ownedLevels[item.id] ?? 0) <= 0) return;
+
+      soundEngine.playEquip();
+      setSave((prev) => ({
+        ...prev,
+        gearInventory: {
+          ...prev.gearInventory,
+          equipped: {
+            ...prev.gearInventory.equipped,
+            [item.category]: item.id,
+          },
+        },
+      }));
+      showToast(`${item.name} kuşanıldı!`);
+    },
+    [save.muted, save.gearInventory, showToast]
   );
 
   const handleBuyClothing = useCallback(
@@ -658,12 +754,13 @@ export default function App() {
   );
 
   const handleConfirmAppearance = useCallback(
-    (appearance: CharacterAppearance) => {
+    (appearance: CharacterAppearance, updatedWardrobe: EquippedWardrobe) => {
       soundEngine.initAndStart(save.muted);
       soundEngine.playEquip();
       setSave((prev) => ({
         ...prev,
         appearance,
+        equippedWardrobe: updatedWardrobe,
         appearanceSet: true,
       }));
       setShowAppearanceModal(false);
@@ -703,9 +800,10 @@ export default function App() {
   const xpPct = Math.min(100, Math.round((save.xp / xpNeeded) * 100));
   const discoveredCount = Object.keys(save.encyclopedia).length;
 
-  const currentRod = GEAR_UPGRADES.rod[save.gear.rod - 1];
-  const currentReel = GEAR_UPGRADES.reel[save.gear.reel - 1];
-  const currentBait = GEAR_UPGRADES.bait[save.gear.bait - 1];
+  const equippedRod = getEquippedRodStats(save.gearInventory);
+  const equippedHook = getEquippedHookStats(save.gearInventory);
+  const equippedBait = getEquippedBaitStats(save.gearInventory);
+  const backdropColor = getSceneBackdropColor(save.currentLocation, timeOfDay);
 
   // Primary button visual configuration
   const getPrimaryButtonConfig = () => {
@@ -767,7 +865,8 @@ export default function App() {
         {/* ==================== TOP VIEWPORT: GAME WORLD ==================== */}
         <div
           ref={viewportContainerRef}
-          className="relative flex-1 min-h-0 w-full bg-[#1a2c42] overflow-hidden select-none"
+          className="relative flex-1 min-h-0 w-full overflow-hidden select-none"
+          style={{ backgroundColor: backdropColor }}
           onPointerDown={() => {
             if (phase === 'minigame') {
               isHoldingRef.current = true;
@@ -789,6 +888,7 @@ export default function App() {
           <canvas
             ref={canvasRef}
             className="pixelated block w-full h-full cursor-pointer"
+            style={{ backgroundColor: backdropColor }}
           />
 
           {/* Top Sleek Wooden HUD Bar */}
@@ -956,8 +1056,8 @@ export default function App() {
           {phase === 'minigame' && hookedFish && (
             <MinigameOverlay
               fish={hookedFish}
-              rodLevel={save.gear.rod}
-              reelLevel={save.gear.reel}
+              locationId={save.currentLocation}
+              gearInventory={save.gearInventory}
               isHoldingRef={isHoldingRef}
               onSuccess={handleMinigameSuccess}
               onFail={handleMinigameFail}
@@ -1009,12 +1109,12 @@ export default function App() {
             {activeTab === 'fish' && (
               <div className="flex flex-col justify-between h-full gap-2.5">
                 {/* Quiet status & active gear strip */}
-                <div className="flex items-center justify-between text-xs text-[#69482c] px-0.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#69482c] px-0.5">
                   <span className="truncate font-semibold">
-                    {currentRod.name} · {currentReel.name}
+                    {equippedRod.item.name} (Sv.{equippedRod.level}) · {equippedHook.item.name} (Sv.{equippedHook.level})
                   </span>
                   <span className="shrink-0 font-semibold text-[#7a542f] tabular-nums">
-                    Yem: {currentBait.name}
+                    {equippedBait.item.name} (Sv.{equippedBait.level})
                   </span>
                 </div>
 
@@ -1071,10 +1171,12 @@ export default function App() {
                 gold={save.gold}
                 level={save.level}
                 discoveredSpeciesCount={discoveredCount}
-                gear={save.gear}
+                gearInventory={save.gearInventory}
                 ownedClothing={save.ownedClothing}
                 equippedWardrobe={save.equippedWardrobe}
-                onBuyGear={handleBuyGear}
+                onBuyGearItem={handleBuyGearItem}
+                onUpgradeGearItem={handleUpgradeGearItem}
+                onEquipGearItem={handleEquipGearItem}
                 onBuyClothing={handleBuyClothing}
                 onEquipClothing={handleEquipClothing}
               />

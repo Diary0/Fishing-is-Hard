@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from '../data/gameData';
+import {
+  FEMALE_STARTER_OUTFIT,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  MALE_STARTER_OUTFIT,
+  SKIN_TONES,
+} from '../data/gameData';
 import { CharacterAppearance, EquippedWardrobe } from '../types/game';
 import { CharacterPixelPreview } from './PixelCanvasIcon';
 
@@ -7,7 +13,7 @@ interface CharacterSetupModalProps {
   initialAppearance: CharacterAppearance;
   wardrobe: EquippedWardrobe;
   isFirstLaunch: boolean;
-  onConfirm: (appearance: CharacterAppearance) => void;
+  onConfirm: (appearance: CharacterAppearance, updatedWardrobe: EquippedWardrobe) => void;
   onCancel?: () => void;
 }
 
@@ -25,15 +31,55 @@ export const CharacterSetupModal: React.FC<CharacterSetupModalProps> = ({
     hairColor: initialAppearance.hairColor,
   });
 
+  const [previewWardrobe, setPreviewWardrobe] = useState<EquippedWardrobe>({
+    ...wardrobe,
+  });
+
   const handleSelectGender = (gender: 'male' | 'female') => {
     setAppearance((prev) => {
-      // On first launch, gently suggest a matching default hairstyle if still on default
       let nextHair = prev.hairStyle;
-      if (isFirstLaunch) {
-        if (gender === 'female' && prev.hairStyle === 0) nextHair = 5;
-        if (gender === 'male' && (prev.hairStyle === 5 || prev.hairStyle === 6)) nextHair = 0;
+      if (gender === 'female' && prev.hairStyle === 0) {
+        nextHair = 5; // At Kuyruğu
+      } else if (gender === 'male' && (prev.hairStyle === 5 || prev.hairStyle === 6)) {
+        nextHair = 0; // Kısa Dalgalı
       }
       return { ...prev, gender, hairStyle: nextHair };
+    });
+
+    // Swap starter clothing pieces cleanly while preserving any custom store-bought items!
+    setPreviewWardrobe((prev) => {
+      if (gender === 'female') {
+        return {
+          ...prev,
+          top:
+            prev.top === MALE_STARTER_OUTFIT.top
+              ? FEMALE_STARTER_OUTFIT.top
+              : prev.top,
+          bottom:
+            prev.bottom === MALE_STARTER_OUTFIT.bottom
+              ? FEMALE_STARTER_OUTFIT.bottom
+              : prev.bottom,
+          shoes:
+            prev.shoes === MALE_STARTER_OUTFIT.shoes
+              ? FEMALE_STARTER_OUTFIT.shoes
+              : prev.shoes,
+        };
+      }
+      return {
+        ...prev,
+        top:
+          prev.top === FEMALE_STARTER_OUTFIT.top
+            ? MALE_STARTER_OUTFIT.top
+            : prev.top,
+        bottom:
+          prev.bottom === FEMALE_STARTER_OUTFIT.bottom
+            ? MALE_STARTER_OUTFIT.bottom
+            : prev.bottom,
+        shoes:
+          prev.shoes === FEMALE_STARTER_OUTFIT.shoes
+            ? MALE_STARTER_OUTFIT.shoes
+            : prev.shoes,
+      };
     });
   };
 
@@ -63,7 +109,7 @@ export const CharacterSetupModal: React.FC<CharacterSetupModalProps> = ({
           <div className="pixel-card px-8 py-3 flex flex-col items-center bg-[#e7f1ee] border-[#73948d]">
             <CharacterPixelPreview
               appearance={appearance}
-              wardrobe={wardrobe}
+              wardrobe={previewWardrobe}
               width={78}
               height={100}
             />
@@ -194,7 +240,7 @@ export const CharacterSetupModal: React.FC<CharacterSetupModalProps> = ({
           )}
           <button
             type="button"
-            onClick={() => onConfirm(appearance)}
+            onClick={() => onConfirm(appearance, previewWardrobe)}
             className="flex-1 pixel-btn bg-[#3e8c68] hover:bg-[#49a178] text-white font-pixel text-lg font-bold py-2.5 cursor-pointer"
           >
             {isFirstLaunch ? 'Yelken Aç!' : 'Kaydet'}

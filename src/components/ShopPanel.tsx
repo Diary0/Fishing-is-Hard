@@ -1,47 +1,56 @@
 import React, { useState } from 'react';
 import {
   CLOTHING_ITEMS,
-  GEAR_UPGRADES,
+  GEAR_CATEGORY_LABELS,
+  GEAR_ITEMS,
+  getGearStatSummary,
+  getGearUpgradePrice,
   SLOT_LABELS,
 } from '../data/gameData';
-import { ClothingItem, ClothingSlot, EquippedWardrobe, GearLevels } from '../types/game';
+import {
+  ClothingItem,
+  ClothingSlot,
+  EquippedWardrobe,
+  GearCategory,
+  GearInventory,
+  GearItemDefinition,
+} from '../types/game';
 import { ClothingPixelIcon, GearPixelIcon } from './PixelCanvasIcon';
 
 interface ShopPanelProps {
   gold: number;
   level: number;
   discoveredSpeciesCount: number;
-  gear: GearLevels;
+  gearInventory: GearInventory;
   ownedClothing: string[];
   equippedWardrobe: EquippedWardrobe;
-  onBuyGear: (type: 'rod' | 'reel' | 'bait') => void;
+  onBuyGearItem: (item: GearItemDefinition) => void;
+  onUpgradeGearItem: (item: GearItemDefinition) => void;
+  onEquipGearItem: (item: GearItemDefinition) => void;
   onBuyClothing: (item: ClothingItem) => void;
   onEquipClothing: (slot: ClothingSlot, itemId: string | null) => void;
 }
+
+const GEAR_CATEGORIES: GearCategory[] = ['rod', 'hook', 'bait'];
 
 export const ShopPanel: React.FC<ShopPanelProps> = ({
   gold,
   level,
   discoveredSpeciesCount,
-  gear,
+  gearInventory,
   ownedClothing,
   equippedWardrobe,
-  onBuyGear,
+  onBuyGearItem,
+  onUpgradeGearItem,
+  onEquipGearItem,
   onBuyClothing,
   onEquipClothing,
 }) => {
   const [section, setSection] = useState<'gear' | 'clothing'>('gear');
+  const [gearCategory, setGearCategory] = useState<GearCategory>('rod');
   const [slotFilter, setSlotFilter] = useState<ClothingSlot>('hat');
 
-  const gearConfigs: Array<{
-    type: 'rod' | 'reel' | 'bait';
-    title: string;
-    currentLevel: number;
-  }> = [
-    { type: 'rod', title: 'Olta', currentLevel: gear.rod },
-    { type: 'reel', title: 'Makara', currentLevel: gear.reel },
-    { type: 'bait', title: 'Şanslı Yem', currentLevel: gear.bait },
-  ];
+  const gearForCategory = GEAR_ITEMS.filter((item) => item.category === gearCategory);
 
   const clothingForSlot = CLOTHING_ITEMS.filter(
     (item) => item.slot === slotFilter && !item.starter
@@ -82,64 +91,114 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({
       </div>
 
       {section === 'gear' ? (
-        <div className="flex-1 overflow-y-auto cozy-scroll pr-1 space-y-2 pb-1">
-          {gearConfigs.map(({ type, title, currentLevel }) => {
-            const tiers = GEAR_UPGRADES[type];
-            const currentTier = tiers[currentLevel - 1];
-            const nextTier = tiers[currentLevel];
-            const isMax = !nextTier;
-            const canAfford = nextTier ? gold >= nextTier.price : false;
-
-            return (
-              <div
-                key={type}
-                className="pixel-card p-2.5 flex items-center justify-between gap-2.5"
+        <div className="flex flex-col flex-1 min-h-0">
+          {/* Gear category sub-tabs: Oltalar / Kancalar / Yemler */}
+          <div className="flex items-center gap-1 pb-2 shrink-0">
+            {GEAR_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setGearCategory(cat)}
+                className={`flex-1 py-1 text-[11px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${
+                  gearCategory === cat
+                    ? 'bg-[#8c5a32] text-[#fff6e5] border-[#3d2412]'
+                    : 'bg-[#fbf3e2] text-[#5c3a21] border-[#b59469] hover:bg-[#f0dfbf]'
+                }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-11 h-11 bg-[#ead8b7] border border-[#b8976a] flex items-center justify-center shrink-0">
-                    <GearPixelIcon
-                      type={type}
-                      level={nextTier ? nextTier.level : currentLevel}
-                      size={36}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-pixel text-sm font-bold text-[#331e10] truncate">
-                        {nextTier ? nextTier.name : currentTier.name}
-                      </span>
-                      <span className="text-[11px] font-bold text-[#7a5b3e] tabular-nums shrink-0">
-                        Sv. {currentLevel}/{tiers.length}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-[#5c4028] truncate">
-                      {nextTier ? nextTier.description : 'En yüksek seviyeye ulaştın!'}
-                    </div>
-                    <div className="text-[11px] font-bold text-[#2d6e4e] mt-0.5">
-                      {nextTier ? `${title}: ${nextTier.statLabel}` : currentTier.statLabel}
-                    </div>
-                  </div>
-                </div>
+                {GEAR_CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
 
-                <div className="shrink-0">
-                  {isMax ? (
-                    <span className="font-pixel text-xs font-bold text-[#2d6e4e] px-2">
-                      SON SEVİYE
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={!canAfford}
-                      onClick={() => onBuyGear(type)}
-                      className="pixel-btn bg-[#d48f2a] hover:bg-[#e39c34] text-[#291505] font-pixel text-xs font-bold px-2.5 py-1.5 cursor-pointer whitespace-nowrap tabular-nums"
-                    >
-                      {nextTier.price} Altın
-                    </button>
-                  )}
+          {/* Individual purchasable & upgradable gear items */}
+          <div className="flex-1 overflow-y-auto cozy-scroll pr-1 space-y-2 pb-1">
+            {gearForCategory.map((item) => {
+              const ownedLevel = gearInventory.ownedLevels[item.id] ?? 0;
+              const isOwned = ownedLevel > 0;
+              const isEquipped = gearInventory.equipped[item.category] === item.id;
+              const isMax = ownedLevel >= item.maxLevel;
+              const upgradePrice = isOwned && !isMax ? getGearUpgradePrice(item, ownedLevel) : 0;
+              const canBuy = !isOwned && gold >= item.buyPrice;
+              const canUpgrade = isOwned && !isMax && gold >= upgradePrice;
+
+              return (
+                <div
+                  key={item.id}
+                  className={`pixel-card p-2 flex items-center justify-between gap-2 ${
+                    isEquipped ? 'border-[#3e8c68] bg-[#f7f2e3]' : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-11 h-11 bg-[#ead8b7] border border-[#b8976a] flex items-center justify-center shrink-0">
+                      <GearPixelIcon item={item} size={36} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-pixel text-sm font-bold text-[#331e10] truncate">
+                          {item.name}
+                        </span>
+                        {isOwned && (
+                          <span className="text-[10px] font-bold text-[#6b4426] bg-[#e8d5b3] border border-[#b8976a] px-1 py-0.25 tabular-nums shrink-0">
+                            Sv. {ownedLevel}/{item.maxLevel}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-[#5c4028] leading-snug line-clamp-1">
+                        {item.description}
+                      </div>
+                      <div className="text-[10px] font-bold text-[#2d6e4e] mt-0.5 truncate">
+                        {getGearStatSummary(item, isOwned ? ownedLevel : 1)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 flex flex-col items-end gap-1">
+                    {!isOwned ? (
+                      <button
+                        type="button"
+                        disabled={!canBuy}
+                        onClick={() => onBuyGearItem(item)}
+                        className="pixel-btn bg-[#d48f2a] hover:bg-[#e39c34] text-[#291505] font-pixel text-xs font-bold px-2.5 py-1.5 cursor-pointer whitespace-nowrap tabular-nums"
+                      >
+                        Satın Al · {item.buyPrice}
+                      </button>
+                    ) : (
+                      <>
+                        {isEquipped ? (
+                          <span className="font-pixel text-[11px] font-bold text-[#2d6e4e] px-1 whitespace-nowrap">
+                            Kuşanıldı
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onEquipGearItem(item)}
+                            className="pixel-btn bg-[#3e8c68] hover:bg-[#49a178] text-white font-pixel text-[11px] font-bold px-2.5 py-1 cursor-pointer whitespace-nowrap"
+                          >
+                            Kuşan
+                          </button>
+                        )}
+
+                        {isMax ? (
+                          <span className="font-pixel text-[10px] font-bold text-[#7a5b3e] px-1 whitespace-nowrap">
+                            SON SEVİYE
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!canUpgrade}
+                            onClick={() => onUpgradeGearItem(item)}
+                            className="pixel-btn bg-[#d48f2a] hover:bg-[#e39c34] text-[#291505] font-pixel text-[11px] font-bold px-2 py-1 cursor-pointer whitespace-nowrap tabular-nums"
+                          >
+                            Geliştir · {upgradePrice}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       ) : (
         <div className="flex flex-col flex-1 min-h-0">

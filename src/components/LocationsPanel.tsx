@@ -10,6 +10,13 @@ interface LocationsPanelProps {
   onSelectLocation: (locId: LocationId) => void;
 }
 
+const DIFFICULTY_TEXT_COLORS: Record<LocationId, string> = {
+  lake: 'text-[#2d6e4e]',
+  river: 'text-[#2c668f]',
+  coral: 'text-[#9e5c16]',
+  deepsea: 'text-[#8c3228]',
+};
+
 export const LocationsPanel: React.FC<LocationsPanelProps> = ({
   currentLocation,
   level,
@@ -56,12 +63,16 @@ export const LocationsPanel: React.FC<LocationsPanelProps> = ({
                 <p className="text-[11px] text-[#5c4028] mt-0.5 leading-snug">
                   {loc.subtitle}
                 </p>
-                <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#7a5b3e]">
+                <div className="mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11px] font-semibold text-[#7a5b3e]">
                   <span className="tabular-nums">
                     Türler: {discoveredInLoc}/{locFish.length}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>Seviye {loc.unlockLevel}+</span>
+                  <span aria-hidden="true">·</span>
+                  <span className={DIFFICULTY_TEXT_COLORS[loc.id]}>
+                    {loc.difficultyLabel}
+                  </span>
                 </div>
               </div>
 

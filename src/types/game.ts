@@ -41,15 +41,56 @@ export interface ClothingItem {
   starter?: boolean;
 }
 
-export interface GearUpgradeTier {
-  level: number;
-  name: string;
-  description: string;
-  price: number;
-  statLabel: string;
+export type GearCategory = 'rod' | 'hook' | 'bait';
+
+export interface GearItemStats {
+  // Rod stats
+  baseBarHeight?: number;
+  barHeightPerLevel?: number;
+  baseStability?: number;
+  stabilityPerLevel?: number;
+  // Hook stats
+  baseFishCalm?: number;
+  fishCalmPerLevel?: number;
+  baseDecayReduction?: number;
+  decayReductionPerLevel?: number;
+  baseFillBoost?: number;
+  fillBoostPerLevel?: number;
+  // Bait stats
+  baseRarityBonus?: number;
+  rarityBonusPerLevel?: number;
+  baseBiteSpeed?: number;
+  biteSpeedPerLevel?: number;
 }
 
-export interface GearLevels {
+export interface GearItemDefinition {
+  id: string;
+  category: GearCategory;
+  name: string;
+  description: string;
+  tier: number; // 1..4
+  buyPrice: number;
+  maxLevel: number; // 5
+  upgradeBasePrice: number;
+  upgradePriceStep: number;
+  starter?: boolean;
+  color: string;
+  accentColor: string;
+  stats: GearItemStats;
+}
+
+export interface GearInventory {
+  equipped: {
+    rod: string;
+    hook: string;
+    bait: string;
+  };
+  /** Map of owned gear item ID -> upgrade level (1..maxLevel) */
+  ownedLevels: Record<string, number>;
+}
+
+/** Legacy save shape kept for seamless localStorage migration */
+export interface LegacyGearLevels {
   rod: number;
   reel: number;
   bait: number;
@@ -108,6 +149,8 @@ export interface LocationInfo {
   id: LocationId;
   name: string;
   unlockLevel: number;
+  difficultyMultiplier: number;
+  difficultyLabel: string;
   subtitle: string;
   description: string;
   themeColor: string;
@@ -142,7 +185,9 @@ export interface SaveData {
   appearanceSet: boolean;
   ownedClothing: string[];
   equippedWardrobe: EquippedWardrobe;
-  gear: GearLevels;
+  gearInventory: GearInventory;
+  /** Optional legacy field retained only for migration typing */
+  gear?: LegacyGearLevels;
   encyclopedia: Record<string, FishRecord>;
   totalCaught: number;
   muted: boolean;

@@ -3,7 +3,9 @@ import {
   ClothingItem,
   ClothingSlot,
   FishSpecies,
-  GearUpgradeTier,
+  GearCategory,
+  GearInventory,
+  GearItemDefinition,
   LocationId,
   LocationInfo,
   Rarity,
@@ -109,6 +111,8 @@ export const LOCATIONS: LocationInfo[] = [
     id: 'lake',
     name: 'Sakin Göl',
     unlockLevel: 1,
+    difficultyMultiplier: 1.0,
+    difficultyLabel: 'Zorluk: Sakin',
     subtitle: 'Nilüferler ve sazlıkların arasında huzurlu sular',
     description:
       'Güneşin sazlıkların arasından süzüldüğü, nilüfer yapraklarıyla kaplı durgun bir göl. Yeni başlayan balıkçılar için eşsiz bir başlangıç noktası.',
@@ -118,6 +122,8 @@ export const LOCATIONS: LocationInfo[] = [
     id: 'river',
     name: 'Kristal Nehir',
     unlockLevel: 3,
+    difficultyMultiplier: 1.22,
+    difficultyLabel: 'Zorluk: Orta',
     subtitle: 'Çam ormanlarının içinden akan berrak akıntı',
     description:
       'Yosunlu kayaların etrafından köpürerek akan serin dağ suları. Çevik alabalıklar ve nadir nehir devleri burada saklanır.',
@@ -127,6 +133,8 @@ export const LOCATIONS: LocationInfo[] = [
     id: 'coral',
     name: 'Mercan Koyu',
     unlockLevel: 6,
+    difficultyMultiplier: 1.42,
+    difficultyLabel: 'Zorluk: Zor',
     subtitle: 'Turkuaz sular ve rengârenk tropikal resifler',
     description:
       'Sıcak güneş ışığının su altındaki mercanları aydınlattığı egzotik bir koy. Renkli resif balıkları gün batımında büyüleyici görünür.',
@@ -136,6 +144,8 @@ export const LOCATIONS: LocationInfo[] = [
     id: 'deepsea',
     name: 'Sisli Açık Deniz',
     unlockLevel: 10,
+    difficultyMultiplier: 1.62,
+    difficultyLabel: 'Zorluk: Usta',
     subtitle: 'Deniz fenerinin ışığında derin okyanus gizemleri',
     description:
       'Uzaklardaki deniz fenerinin sisleri yardığı, geceleri yakamozların parladığı derin sular. Yalnızca en sabırlı kaptanlar efsaneleri yakalayabilir.',
@@ -513,144 +523,258 @@ export const FISH_SPECIES: FishSpecies[] = [
   },
 ];
 
-export const GEAR_UPGRADES: {
-  rod: GearUpgradeTier[];
-  reel: GearUpgradeTier[];
-  bait: GearUpgradeTier[];
-} = {
-  rod: [
-    {
-      level: 1,
-      name: 'Bambu Olta',
-      description: 'Hafif ve güvenilir başlangıç oltası.',
-      price: 0,
-      statLabel: 'Yakalama Alanı: %26',
-    },
-    {
-      level: 2,
-      name: 'Meşe Olta',
-      description: 'Esnek meşe gövde ile daha geniş kontrol.',
-      price: 90,
-      statLabel: 'Yakalama Alanı: %31',
-    },
-    {
-      level: 3,
-      name: 'Gümüş Olta',
-      description: 'Dengeli ağırlığı sayesinde yeşil bar büyür.',
-      price: 220,
-      statLabel: 'Yakalama Alanı: %36',
-    },
-    {
-      level: 4,
-      name: 'Karbon Olta',
-      description: 'Hızlı tepki veren profesyonel olta kamışı.',
-      price: 440,
-      statLabel: 'Yakalama Alanı: %41',
-    },
-    {
-      level: 5,
-      name: 'Mercan Olta',
-      description: 'Deniz ustalığının simgesi, çok geniş yakalama alanı.',
-      price: 780,
-      statLabel: 'Yakalama Alanı: %46',
-    },
-    {
-      level: 6,
-      name: 'Yıldız Işığı Oltası',
-      description: 'Efsanevi balıkları bile zahmetsizce takip eder.',
-      price: 1350,
-      statLabel: 'Yakalama Alanı: %52',
-    },
-  ],
-  reel: [
-    {
-      level: 1,
-      name: 'Ahşap Makara',
-      description: 'Klasik el yapımı ahşap sarım makarası.',
-      price: 0,
-      statLabel: 'İlerleme Kaybı: Normal',
-    },
-    {
-      level: 2,
-      name: 'Pirinç Makara',
-      description: 'Balık kaçarken ilerleme daha yavaş düşer.',
-      price: 85,
-      statLabel: 'Kayıp Azaltma: %16',
-    },
-    {
-      level: 3,
-      name: 'Çelik Makara',
-      description: 'Güçlü dişlilerle misinayı gergin tutar.',
-      price: 210,
-      statLabel: 'Kayıp Azaltma: %30',
-    },
-    {
-      level: 4,
-      name: 'Hassas Makara',
-      description: 'Hızlı sarım ve düşük ilerleme kaybı sağlar.',
-      price: 420,
-      statLabel: 'Kayıp Azaltma: %42',
-    },
-    {
-      level: 5,
-      name: 'Türbin Makara',
-      description: 'Büyük balıklara karşı üstün direnç sunar.',
-      price: 740,
-      statLabel: 'Kayıp Azaltma: %54',
-    },
-    {
-      level: 6,
-      name: 'Kadim Makara',
-      description: 'Misina neredeyse hiç gevşemez, efsanevi sarım.',
-      price: 1280,
-      statLabel: 'Kayıp Azaltma: %66',
-    },
-  ],
-  bait: [
-    {
-      level: 1,
-      name: 'Ekmek İçi',
-      description: 'Göl balıklarının sevdiği sade yem.',
-      price: 0,
-      statLabel: 'Nadir Şansı: +0%',
-    },
-    {
-      level: 2,
-      name: 'Bahçe Solucanı',
-      description: 'Nadir balıkların ilgisini çeker.',
-      price: 80,
-      statLabel: 'Nadir Şansı: +22%',
-    },
-    {
-      level: 3,
-      name: 'Parlak Böcek',
-      description: 'Su altında ışıldayarak epik balıkları çağırır.',
-      price: 200,
-      statLabel: 'Nadir Şansı: +45%',
-    },
-    {
-      level: 4,
-      name: 'Gümüş Kaşık',
-      description: 'Parıltısı güçlü ve nadir türleri cezbeder.',
-      price: 410,
-      statLabel: 'Nadir Şansı: +70%',
-    },
-    {
-      level: 5,
-      name: 'Mercan İncisi',
-      description: 'Epik ve efsanevi balıkların karşı koyamadığı yem.',
-      price: 720,
-      statLabel: 'Nadir Şansı: +100%',
-    },
-    {
-      level: 6,
-      name: 'Ay Işığı Yemi',
-      description: 'Efsanevi türleri bulma şansını zirveye taşır.',
-      price: 1250,
-      statLabel: 'Nadir Şansı: +140%',
-    },
-  ],
+export const GEAR_CATEGORY_LABELS: Record<GearCategory, string> = {
+  rod: 'Oltalar',
+  hook: 'Kancalar',
+  bait: 'Yemler',
 };
+
+export const GEAR_ITEMS: GearItemDefinition[] = [
+  // ============ OLTALAR (RODS) ============
+  {
+    id: 'rod_wooden',
+    category: 'rod',
+    name: 'Ahşap Olta',
+    description: 'Sakin göl suları için hafif ve dengeli başlangıç oltası.',
+    tier: 1,
+    buyPrice: 0,
+    maxLevel: 5,
+    upgradeBasePrice: 35,
+    upgradePriceStep: 30,
+    starter: true,
+    color: '#a8733e',
+    accentColor: '#d9a466',
+    stats: {
+      baseBarHeight: 0.25,
+      barHeightPerLevel: 0.02,
+      baseStability: 0.0,
+      stabilityPerLevel: 0.04,
+    },
+  },
+  {
+    id: 'rod_carbon',
+    category: 'rod',
+    name: 'Karbon Olta',
+    description: 'Esnek karbon gövdesiyle hızlı nehir akıntılarında rahat kontrol sunar.',
+    tier: 2,
+    buyPrice: 140,
+    maxLevel: 5,
+    upgradeBasePrice: 65,
+    upgradePriceStep: 50,
+    color: '#4f5d70',
+    accentColor: '#9eb2c7',
+    stats: {
+      baseBarHeight: 0.32,
+      barHeightPerLevel: 0.022,
+      baseStability: 0.14,
+      stabilityPerLevel: 0.05,
+    },
+  },
+  {
+    id: 'rod_coral',
+    category: 'rod',
+    name: 'Mercan Kamışı',
+    description: 'Resif balıklarının ani kaçışlarını yumuşatan geniş yakalama alanı.',
+    tier: 3,
+    buyPrice: 340,
+    maxLevel: 5,
+    upgradeBasePrice: 110,
+    upgradePriceStep: 80,
+    color: '#e07263',
+    accentColor: '#ffba9e',
+    stats: {
+      baseBarHeight: 0.38,
+      barHeightPerLevel: 0.024,
+      baseStability: 0.28,
+      stabilityPerLevel: 0.055,
+    },
+  },
+  {
+    id: 'rod_deepsea',
+    category: 'rod',
+    name: 'Derin Deniz Oltası',
+    description: 'Açık deniz devleri için üretilmiş ultra dengeli ve geniş profesyonel kamış.',
+    tier: 4,
+    buyPrice: 720,
+    maxLevel: 5,
+    upgradeBasePrice: 180,
+    upgradePriceStep: 130,
+    color: '#57cfe6',
+    accentColor: '#c7faff',
+    stats: {
+      baseBarHeight: 0.45,
+      barHeightPerLevel: 0.025,
+      baseStability: 0.42,
+      stabilityPerLevel: 0.06,
+    },
+  },
+
+  // ============ KANCALAR (HOOKS) ============
+  {
+    id: 'hook_bronze',
+    category: 'hook',
+    name: 'Bronz Kanca',
+    description: 'Güvenilir el yapımı klasik başlangıç kancası.',
+    tier: 1,
+    buyPrice: 0,
+    maxLevel: 5,
+    upgradeBasePrice: 30,
+    upgradePriceStep: 25,
+    starter: true,
+    color: '#b87a42',
+    accentColor: '#e6b27a',
+    stats: {
+      baseFishCalm: 0.0,
+      fishCalmPerLevel: 0.025,
+      baseDecayReduction: 0.0,
+      decayReductionPerLevel: 0.04,
+      baseFillBoost: 0.0,
+      fillBoostPerLevel: 0.03,
+    },
+  },
+  {
+    id: 'hook_steel',
+    category: 'hook',
+    name: 'Çelik Kanca',
+    description: 'Balığın hırçın hamlelerini sakinleştirir, bar kaybını yavaşlatır.',
+    tier: 2,
+    buyPrice: 120,
+    maxLevel: 5,
+    upgradeBasePrice: 55,
+    upgradePriceStep: 45,
+    color: '#95abba',
+    accentColor: '#dce8f2',
+    stats: {
+      baseFishCalm: 0.1,
+      fishCalmPerLevel: 0.03,
+      baseDecayReduction: 0.16,
+      decayReductionPerLevel: 0.045,
+      baseFillBoost: 0.1,
+      fillBoostPerLevel: 0.035,
+    },
+  },
+  {
+    id: 'hook_gold',
+    category: 'hook',
+    name: 'Altın Kanca',
+    description: 'Zorlu resif ve nehir balıklarında güçlü kavrama ve hızlı dolum.',
+    tier: 3,
+    buyPrice: 300,
+    maxLevel: 5,
+    upgradeBasePrice: 95,
+    upgradePriceStep: 70,
+    color: '#e8b338',
+    accentColor: '#fff0a6',
+    stats: {
+      baseFishCalm: 0.2,
+      fishCalmPerLevel: 0.035,
+      baseDecayReduction: 0.3,
+      decayReductionPerLevel: 0.05,
+      baseFillBoost: 0.2,
+      fillBoostPerLevel: 0.04,
+    },
+  },
+  {
+    id: 'hook_master',
+    category: 'hook',
+    name: 'Usta Kancası',
+    description: 'En çevik efsaneleri bile sakinleştiren kadim usta kancası.',
+    tier: 4,
+    buyPrice: 650,
+    maxLevel: 5,
+    upgradeBasePrice: 160,
+    upgradePriceStep: 115,
+    color: '#63e3f2',
+    accentColor: '#ffffff',
+    stats: {
+      baseFishCalm: 0.3,
+      fishCalmPerLevel: 0.04,
+      baseDecayReduction: 0.44,
+      decayReductionPerLevel: 0.055,
+      baseFillBoost: 0.3,
+      fillBoostPerLevel: 0.05,
+    },
+  },
+
+  // ============ YEMLER (BAITS) ============
+  {
+    id: 'bait_worm',
+    category: 'bait',
+    name: 'Solucan Yemi',
+    description: 'Tatlı ve tuzlu su balıklarının sevdiği klasik doğal yem.',
+    tier: 1,
+    buyPrice: 0,
+    maxLevel: 5,
+    upgradeBasePrice: 30,
+    upgradePriceStep: 25,
+    starter: true,
+    color: '#d97c6c',
+    accentColor: '#f5b3a6',
+    stats: {
+      baseRarityBonus: 0.0,
+      rarityBonusPerLevel: 0.08,
+      baseBiteSpeed: 0.0,
+      biteSpeedPerLevel: 0.04,
+    },
+  },
+  {
+    id: 'bait_spoon',
+    category: 'bait',
+    name: 'Parlak Kaşık Yem',
+    description: 'Su altında parıldayarak balıkları daha çabuk oltaya çeker.',
+    tier: 2,
+    buyPrice: 115,
+    maxLevel: 5,
+    upgradeBasePrice: 55,
+    upgradePriceStep: 45,
+    color: '#b8ccd9',
+    accentColor: '#ffffff',
+    stats: {
+      baseRarityBonus: 0.3,
+      rarityBonusPerLevel: 0.1,
+      baseBiteSpeed: 0.14,
+      biteSpeedPerLevel: 0.045,
+    },
+  },
+  {
+    id: 'bait_shrimp',
+    category: 'bait',
+    name: 'Karides Yemi',
+    description: 'Nadir ve epik türlerin karşı koyamadığı iştah açıcı yem.',
+    tier: 3,
+    buyPrice: 290,
+    maxLevel: 5,
+    upgradeBasePrice: 95,
+    upgradePriceStep: 70,
+    color: '#f0824a',
+    accentColor: '#ffd4a3',
+    stats: {
+      baseRarityBonus: 0.65,
+      rarityBonusPerLevel: 0.12,
+      baseBiteSpeed: 0.26,
+      biteSpeedPerLevel: 0.05,
+    },
+  },
+  {
+    id: 'bait_crystal',
+    category: 'bait',
+    name: 'Efsanevi Kristal Yem',
+    description: 'Büyüleyici parıltısıyla efsanevi balıkları hızla yüzeye çağırır.',
+    tier: 4,
+    buyPrice: 640,
+    maxLevel: 5,
+    upgradeBasePrice: 155,
+    upgradePriceStep: 110,
+    color: '#75e8ff',
+    accentColor: '#f2fcff',
+    stats: {
+      baseRarityBonus: 1.1,
+      rarityBonusPerLevel: 0.16,
+      baseBiteSpeed: 0.38,
+      biteSpeedPerLevel: 0.05,
+    },
+  },
+];
 
 export const CLOTHING_ITEMS: ClothingItem[] = [
   // === ŞAPKALAR (Hats) ===
@@ -711,6 +835,14 @@ export const CLOTHING_ITEMS: ClothingItem[] = [
     starter: true,
   },
   {
+    id: 'top_blouse',
+    name: 'Pembe Bluz',
+    slot: 'top',
+    price: 0,
+    description: 'Krem yakalı, yumuşak pastel pembe yazlık bluz.',
+    starter: true,
+  },
+  {
     id: 'top_sweater',
     name: 'Mavi Kazak',
     slot: 'top',
@@ -760,6 +892,14 @@ export const CLOTHING_ITEMS: ClothingItem[] = [
     starter: true,
   },
   {
+    id: 'bottom_skirt_starter',
+    name: 'Kırmızı Pileli Etek',
+    slot: 'bottom',
+    price: 0,
+    description: 'Göl esintisiyle salınan sevimli kırmızı pileli etek.',
+    starter: true,
+  },
+  {
     id: 'bottom_shorts',
     name: 'Kahverengi Şort',
     slot: 'bottom',
@@ -768,7 +908,7 @@ export const CLOTHING_ITEMS: ClothingItem[] = [
   },
   {
     id: 'bottom_skirt',
-    name: 'Pileli Etek',
+    name: 'Lacivert Pileli Etek',
     slot: 'bottom',
     price: 160,
     description: 'Esintiyle hafifçe savrulan şık lacivert pileli etek.',
@@ -798,6 +938,14 @@ export const CLOTHING_ITEMS: ClothingItem[] = [
     slot: 'shoes',
     price: 0,
     description: 'Hafif ve rahat günlük bez ayakkabı.',
+    starter: true,
+  },
+  {
+    id: 'shoes_flats',
+    name: 'Kırmızı Babet',
+    slot: 'shoes',
+    price: 0,
+    description: 'Bantlı ve zarif kırmızı günlük babet ayakkabı.',
     starter: true,
   },
   {
@@ -833,34 +981,204 @@ export const CLOTHING_ITEMS: ClothingItem[] = [
   },
 ];
 
+export const MALE_STARTER_OUTFIT = {
+  top: 'top_striped',
+  bottom: 'bottom_jeans',
+  shoes: 'shoes_sneakers',
+} as const;
+
+export const FEMALE_STARTER_OUTFIT = {
+  top: 'top_blouse',
+  bottom: 'bottom_skirt_starter',
+  shoes: 'shoes_flats',
+} as const;
+
 export function getXpForNextLevel(level: number): number {
   return Math.floor(45 + (level - 1) * 38 + Math.pow(level - 1, 1.55) * 14);
 }
 
-export function getRodBarHeight(rodLevel: number): number {
-  // Returns fraction of minigame track (0.26 to 0.52)
-  const heights = [0.26, 0.31, 0.36, 0.41, 0.46, 0.52];
-  return heights[Math.max(0, Math.min(heights.length - 1, rodLevel - 1))];
+export function getGearItemById(id: string): GearItemDefinition {
+  return GEAR_ITEMS.find((item) => item.id === id) ?? GEAR_ITEMS[0];
 }
 
-export function getReelDecayMultiplier(reelLevel: number): number {
-  const mults = [1.0, 0.84, 0.7, 0.58, 0.46, 0.34];
-  return mults[Math.max(0, Math.min(mults.length - 1, reelLevel - 1))];
+export function getGearUpgradePrice(item: GearItemDefinition, currentLevel: number): number {
+  const stepIdx = Math.max(0, currentLevel - 1);
+  return item.upgradeBasePrice + stepIdx * item.upgradePriceStep;
 }
 
-export function getBaitRarityBonus(baitLevel: number): number {
-  const bonuses = [0, 0.22, 0.45, 0.7, 1.0, 1.4];
-  return bonuses[Math.max(0, Math.min(bonuses.length - 1, baitLevel - 1))];
+export function getRodStatsForItem(item: GearItemDefinition, level: number) {
+  const lvOffset = Math.max(0, Math.min(item.maxLevel, level) - 1);
+  const barHeight = Math.min(
+    0.58,
+    (item.stats.baseBarHeight ?? 0.25) + lvOffset * (item.stats.barHeightPerLevel ?? 0.02)
+  );
+  const stability = Math.min(
+    0.72,
+    (item.stats.baseStability ?? 0) + lvOffset * (item.stats.stabilityPerLevel ?? 0.04)
+  );
+  return { barHeight, stability };
+}
+
+export function getHookStatsForItem(item: GearItemDefinition, level: number) {
+  const lvOffset = Math.max(0, Math.min(item.maxLevel, level) - 1);
+  const fishCalm = Math.min(
+    0.48,
+    (item.stats.baseFishCalm ?? 0) + lvOffset * (item.stats.fishCalmPerLevel ?? 0.025)
+  );
+  const decayReduction = Math.min(
+    0.68,
+    (item.stats.baseDecayReduction ?? 0) + lvOffset * (item.stats.decayReductionPerLevel ?? 0.04)
+  );
+  const fillBoost = Math.min(
+    0.55,
+    (item.stats.baseFillBoost ?? 0) + lvOffset * (item.stats.fillBoostPerLevel ?? 0.03)
+  );
+  return {
+    fishCalm,
+    fishAgilityMultiplier: 1 - fishCalm,
+    decayReduction,
+    decayMultiplier: 1 - decayReduction,
+    fillBoost,
+    fillMultiplier: 1 + fillBoost,
+  };
+}
+
+export function getBaitStatsForItem(item: GearItemDefinition, level: number) {
+  const lvOffset = Math.max(0, Math.min(item.maxLevel, level) - 1);
+  const rarityBonus =
+    (item.stats.baseRarityBonus ?? 0) + lvOffset * (item.stats.rarityBonusPerLevel ?? 0.08);
+  const biteSpeed = Math.min(
+    0.6,
+    (item.stats.baseBiteSpeed ?? 0) + lvOffset * (item.stats.biteSpeedPerLevel ?? 0.04)
+  );
+  return {
+    rarityBonus,
+    biteSpeed,
+    waitMultiplier: 1 - biteSpeed,
+  };
+}
+
+export function getGearStatSummary(item: GearItemDefinition, level: number): string {
+  if (item.category === 'rod') {
+    const s = getRodStatsForItem(item, level);
+    return `Alan: %${Math.round(s.barHeight * 100)} · Denge: +%${Math.round(s.stability * 100)}`;
+  }
+  if (item.category === 'hook') {
+    const s = getHookStatsForItem(item, level);
+    return `Yavaşlatma: -%${Math.round(s.fishCalm * 100)} · Koruma: +%${Math.round(s.decayReduction * 100)}`;
+  }
+  const s = getBaitStatsForItem(item, level);
+  return `Nadir: +%${Math.round(s.rarityBonus * 100)} · Hız: +%${Math.round(s.biteSpeed * 100)}`;
+}
+
+export function getEquippedRodStats(inv: GearInventory) {
+  const item =
+    GEAR_ITEMS.find((g) => g.category === 'rod' && g.id === inv.equipped.rod) ??
+    GEAR_ITEMS.find((g) => g.id === 'rod_wooden')!;
+  const level = Math.max(1, Math.min(item.maxLevel, inv.ownedLevels[item.id] ?? 1));
+  return { item, level, ...getRodStatsForItem(item, level) };
+}
+
+export function getEquippedHookStats(inv: GearInventory) {
+  const item =
+    GEAR_ITEMS.find((g) => g.category === 'hook' && g.id === inv.equipped.hook) ??
+    GEAR_ITEMS.find((g) => g.id === 'hook_bronze')!;
+  const level = Math.max(1, Math.min(item.maxLevel, inv.ownedLevels[item.id] ?? 1));
+  return { item, level, ...getHookStatsForItem(item, level) };
+}
+
+export function getEquippedBaitStats(inv: GearInventory) {
+  const item =
+    GEAR_ITEMS.find((g) => g.category === 'bait' && g.id === inv.equipped.bait) ??
+    GEAR_ITEMS.find((g) => g.id === 'bait_worm')!;
+  const level = Math.max(1, Math.min(item.maxLevel, inv.ownedLevels[item.id] ?? 1));
+  return { item, level, ...getBaitStatsForItem(item, level) };
+}
+
+export function createInitialGearInventory(): GearInventory {
+  return {
+    equipped: {
+      rod: 'rod_wooden',
+      hook: 'hook_bronze',
+      bait: 'bait_worm',
+    },
+    ownedLevels: {
+      rod_wooden: 1,
+      hook_bronze: 1,
+      bait_worm: 1,
+    },
+  };
+}
+
+/**
+ * Seamlessly migrates legacy single-track `gear: { rod, reel, bait }` saves
+ * into the new per-item `gearInventory` structure without losing progress.
+ */
+export function migrateGearInventory(parsed: Partial<SaveData>): GearInventory {
+  const base = createInitialGearInventory();
+
+  if (parsed.gearInventory && parsed.gearInventory.equipped && parsed.gearInventory.ownedLevels) {
+    const ownedLevels: Record<string, number> = {
+      ...base.ownedLevels,
+      ...parsed.gearInventory.ownedLevels,
+    };
+    const rodId = ownedLevels[parsed.gearInventory.equipped.rod]
+      ? parsed.gearInventory.equipped.rod
+      : base.equipped.rod;
+    const hookId = ownedLevels[parsed.gearInventory.equipped.hook]
+      ? parsed.gearInventory.equipped.hook
+      : base.equipped.hook;
+    const baitId = ownedLevels[parsed.gearInventory.equipped.bait]
+      ? parsed.gearInventory.equipped.bait
+      : base.equipped.bait;
+
+    return {
+      equipped: { rod: rodId, hook: hookId, bait: baitId },
+      ownedLevels,
+    };
+  }
+
+  // Legacy migration path
+  if (parsed.gear) {
+    const rodLv = Math.max(1, Math.min(6, parsed.gear.rod ?? 1));
+    const hookLv = Math.max(1, Math.min(6, parsed.gear.reel ?? 1));
+    const baitLv = Math.max(1, Math.min(6, parsed.gear.bait ?? 1));
+
+    const rodIds = ['rod_wooden', 'rod_carbon', 'rod_coral', 'rod_deepsea'];
+    const hookIds = ['hook_bronze', 'hook_steel', 'hook_gold', 'hook_master'];
+    const baitIds = ['bait_worm', 'bait_spoon', 'bait_shrimp', 'bait_crystal'];
+
+    const applyLegacyTrack = (
+      legacyLv: number,
+      ids: string[],
+      slot: 'rod' | 'hook' | 'bait'
+    ) => {
+      const unlockedTier = Math.min(4, legacyLv);
+      for (let i = 0; i < unlockedTier; i++) {
+        base.ownedLevels[ids[i]] = 1;
+      }
+      const topId = ids[unlockedTier - 1];
+      if (legacyLv === 5) base.ownedLevels[topId] = 3;
+      if (legacyLv >= 6) base.ownedLevels[topId] = 5;
+      base.equipped[slot] = topId;
+    };
+
+    applyLegacyTrack(rodLv, rodIds, 'rod');
+    applyLegacyTrack(hookLv, hookIds, 'hook');
+    applyLegacyTrack(baitLv, baitIds, 'bait');
+  }
+
+  return base;
 }
 
 export function selectFishForCatch(
   locationId: LocationId,
   timeOfDay: TimeOfDay,
   weather: WeatherType,
-  baitLevel: number
+  baitRarityBonus: number
 ): FishSpecies {
   const pool = FISH_SPECIES.filter((f) => f.locationId === locationId);
-  const bonus = getBaitRarityBonus(baitLevel);
+  const bonus = Math.max(0, baitRarityBonus);
 
   const weights = pool.map((fish) => {
     let baseWeight =
@@ -931,18 +1249,21 @@ export function createInitialSaveData(): SaveData {
     currentLocation: 'lake',
     appearance: { ...DEFAULT_APPEARANCE },
     appearanceSet: false,
-    ownedClothing: ['top_striped', 'bottom_jeans', 'shoes_sneakers'],
+    ownedClothing: [
+      'top_striped',
+      'top_blouse',
+      'bottom_jeans',
+      'bottom_skirt_starter',
+      'shoes_sneakers',
+      'shoes_flats',
+    ],
     equippedWardrobe: {
       hat: null,
       top: 'top_striped',
       bottom: 'bottom_jeans',
       shoes: 'shoes_sneakers',
     },
-    gear: {
-      rod: 1,
-      reel: 1,
-      bait: 1,
-    },
+    gearInventory: createInitialGearInventory(),
     encyclopedia: {},
     totalCaught: 0,
     muted: false,

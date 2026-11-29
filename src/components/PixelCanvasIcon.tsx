@@ -10,6 +10,7 @@ import {
   ClothingItem,
   EquippedWardrobe,
   FishSpecies,
+  GearItemDefinition,
 } from '../types/game';
 
 interface FishSpriteProps {
@@ -79,15 +80,13 @@ export const ClothingPixelIcon: React.FC<ClothingIconProps> = ({
 };
 
 interface GearIconProps {
-  type: 'rod' | 'reel' | 'bait';
-  level: number;
+  item: GearItemDefinition;
   size?: number;
   className?: string;
 }
 
 export const GearPixelIcon: React.FC<GearIconProps> = ({
-  type,
-  level,
+  item,
   size = 40,
   className = '',
 }) => {
@@ -98,8 +97,8 @@ export const GearPixelIcon: React.FC<GearIconProps> = ({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    drawGearIcon(ctx, type, level, size);
-  }, [type, level, size]);
+    drawGearIcon(ctx, item, size);
+  }, [item, size]);
 
   return (
     <canvas

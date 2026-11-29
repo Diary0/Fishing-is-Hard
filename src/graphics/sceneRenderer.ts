@@ -62,7 +62,7 @@ export interface SceneState {
   phase: FishingPhase;
   appearance: CharacterAppearance;
   wardrobe: EquippedWardrobe;
-  rodLevel: number;
+  rodColor: string;
   bobberX: number;
   bobberY: number;
   castProgress: number; // 0..1 during casting
@@ -215,6 +215,14 @@ const LOCATION_PALETTES: Record<LocationId, Record<TimeOfDay, SkyPalette>> = {
     },
   },
 };
+
+export function getSceneBackdropColor(
+  location: LocationId,
+  timeOfDay: TimeOfDay
+): string {
+  const p = LOCATION_PALETTES[location][timeOfDay];
+  return `rgb(${p.waterBottom[0]},${p.waterBottom[1]},${p.waterBottom[2]})`;
+}
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -623,7 +631,7 @@ export function renderGameScene(
     state.wardrobe,
     {
       phase: state.phase,
-      rodLevel: state.rodLevel,
+      rodColor: state.rodColor,
       timeSec: t,
     }
   );
