@@ -1,0 +1,6 @@
+{
+  "name": "Huzurlu Olta",
+  "description": "16-bit piksel sanatlı, dinamik hava durumlu ve prosedürel müzikli huzurlu balık tutma oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
