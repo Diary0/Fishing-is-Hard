@@ -21,6 +21,7 @@ import { ShopPanel } from './components/ShopPanel';
 import { WardrobePanel } from './components/WardrobePanel';
 import {
   createInitialSaveData,
+  FISH_SPECIES,
   getEquippedBaitStats,
   getEquippedHookStats,
   getEquippedRodStats,
@@ -240,6 +241,8 @@ export default function App() {
       shadows: entities.shadows,
       fireflies: entities.fireflies,
       raindrops: entities.raindrops,
+      snowflakes: entities.snowflakes,
+      embers: entities.embers,
       timeSec: 0,
     };
 
@@ -1156,7 +1159,7 @@ export default function App() {
                     Toplam Av: {save.totalCaught}
                   </span>
                   <span className="tabular-nums">
-                    Ansiklopedi: {discoveredCount}/20 Tür
+                    Ansiklopedi: {discoveredCount}/{FISH_SPECIES.length} Tür
                   </span>
                 </div>
               </div>

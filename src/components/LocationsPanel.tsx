@@ -15,6 +15,9 @@ const DIFFICULTY_TEXT_COLORS: Record<LocationId, string> = {
   river: 'text-[#2c668f]',
   coral: 'text-[#9e5c16]',
   deepsea: 'text-[#8c3228]',
+  swamp: 'text-[#28634d]',
+  fjord: 'text-[#286d8a]',
+  volcano: 'text-[#9e2b1c]',
 };
 
 export const LocationsPanel: React.FC<LocationsPanelProps> = ({

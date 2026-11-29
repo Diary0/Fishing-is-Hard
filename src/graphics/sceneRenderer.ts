@@ -52,6 +52,22 @@ export interface Raindrop {
   length: number;
 }
 
+export interface Snowflake {
+  x: number;
+  y: number;
+  speed: number;
+  phase: number;
+  size: number;
+}
+
+export interface Ember {
+  x: number;
+  y: number;
+  speed: number;
+  phase: number;
+  size: number;
+}
+
 export interface SceneState {
   location: LocationId;
   timeOfDay: TimeOfDay;
@@ -71,6 +87,8 @@ export interface SceneState {
   shadows: UnderwaterFishShadow[];
   fireflies: Firefly[];
   raindrops: Raindrop[];
+  snowflakes: Snowflake[];
+  embers: Ember[];
   timeSec: number;
 }
 
@@ -214,6 +232,102 @@ const LOCATION_PALETTES: Record<LocationId, Record<TimeOfDay, SkyPalette>> = {
       celestial: [230, 242, 255],
     },
   },
+  swamp: {
+    morning: {
+      top: [72, 114, 108],
+      mid: [118, 158, 138],
+      horizon: [188, 207, 168],
+      waterTop: [46, 102, 86],
+      waterBottom: [18, 49, 44],
+      hillFar: [48, 84, 72],
+      hillNear: [28, 59, 45],
+      celestial: [242, 244, 194],
+    },
+    sunset: {
+      top: [46, 56, 74],
+      mid: [116, 98, 92],
+      horizon: [199, 162, 104],
+      waterTop: [54, 88, 76],
+      waterBottom: [18, 38, 36],
+      hillFar: [37, 58, 54],
+      hillNear: [21, 41, 33],
+      celestial: [247, 198, 114],
+    },
+    night: {
+      top: [10, 24, 28],
+      mid: [18, 43, 44],
+      horizon: [32, 68, 62],
+      waterTop: [19, 54, 49],
+      waterBottom: [8, 24, 24],
+      hillFar: [14, 34, 33],
+      hillNear: [10, 25, 22],
+      celestial: [218, 245, 232],
+    },
+  },
+  fjord: {
+    morning: {
+      top: [92, 152, 209],
+      mid: [158, 206, 237],
+      horizon: [224, 242, 252],
+      waterTop: [68, 148, 191],
+      waterBottom: [24, 68, 108],
+      hillFar: [110, 146, 178],
+      hillNear: [74, 108, 138],
+      celestial: [255, 248, 214],
+    },
+    sunset: {
+      top: [44, 58, 110],
+      mid: [128, 94, 142],
+      horizon: [232, 168, 164],
+      waterTop: [76, 106, 148],
+      waterBottom: [24, 44, 78],
+      hillFar: [66, 82, 120],
+      hillNear: [44, 58, 92],
+      celestial: [255, 198, 152],
+    },
+    night: {
+      top: [8, 18, 44],
+      mid: [14, 34, 68],
+      horizon: [28, 62, 98],
+      waterTop: [22, 62, 96],
+      waterBottom: [9, 24, 48],
+      hillFar: [24, 44, 72],
+      hillNear: [18, 34, 56],
+      celestial: [236, 248, 255],
+    },
+  },
+  volcano: {
+    morning: {
+      top: [92, 62, 68],
+      mid: [158, 96, 82],
+      horizon: [232, 148, 98],
+      waterTop: [74, 52, 60],
+      waterBottom: [26, 18, 24],
+      hillFar: [68, 42, 46],
+      hillNear: [44, 26, 28],
+      celestial: [255, 214, 150],
+    },
+    sunset: {
+      top: [48, 22, 36],
+      mid: [138, 46, 44],
+      horizon: [242, 114, 54],
+      waterTop: [88, 38, 40],
+      waterBottom: [24, 12, 18],
+      hillFar: [48, 22, 28],
+      hillNear: [30, 14, 18],
+      celestial: [255, 156, 78],
+    },
+    night: {
+      top: [20, 12, 22],
+      mid: [42, 18, 26],
+      horizon: [94, 34, 28],
+      waterTop: [46, 20, 24],
+      waterBottom: [14, 8, 14],
+      hillFar: [30, 14, 18],
+      hillNear: [20, 10, 14],
+      celestial: [248, 214, 192],
+    },
+  },
 };
 
 export function getSceneBackdropColor(
@@ -286,7 +400,23 @@ export function createInitialSceneEntities(vw: number, vh: number) {
     length: 4 + Math.floor(Math.random() * 4),
   }));
 
-  return { shadows, fireflies, raindrops };
+  const snowflakes: Snowflake[] = Array.from({ length: 38 }, () => ({
+    x: Math.random() * vw,
+    y: Math.random() * vh,
+    speed: 10 + Math.random() * 14,
+    phase: Math.random() * Math.PI * 2,
+    size: Math.random() < 0.28 ? 2 : 1,
+  }));
+
+  const embers: Ember[] = Array.from({ length: 30 }, () => ({
+    x: Math.random() * vw,
+    y: Math.random() * vh,
+    speed: 9 + Math.random() * 14,
+    phase: Math.random() * Math.PI * 2,
+    size: Math.random() < 0.32 ? 2 : 1,
+  }));
+
+  return { shadows, fireflies, raindrops, snowflakes, embers };
 }
 
 export function spawnSplashParticles(
@@ -417,6 +547,32 @@ export function updateSceneSimulation(
         }
         drop.x = Math.random() * (vw + 30);
         drop.y = -Math.random() * 20;
+      }
+    }
+  }
+
+  // Update gentle snowflakes in Buzul Fiyordu
+  if (state.location === 'fjord') {
+    for (const flake of state.snowflakes) {
+      flake.y += flake.speed * dt;
+      flake.x += Math.sin(state.timeSec * 1.4 + flake.phase) * 7 * dt;
+      if (flake.y > vh) {
+        flake.y = -4;
+        flake.x = Math.random() * vw;
+      }
+      if (flake.x < -2) flake.x = vw + 2;
+      if (flake.x > vw + 2) flake.x = -2;
+    }
+  }
+
+  // Update rising warm embers/sparks in Volkanik Lagün
+  if (state.location === 'volcano') {
+    for (const ember of state.embers) {
+      ember.y -= ember.speed * dt;
+      ember.x += Math.sin(state.timeSec * 2.1 + ember.phase) * 6 * dt;
+      if (ember.y < -4) {
+        ember.y = vh + Math.random() * 12;
+        ember.x = Math.random() * vw;
       }
     }
   }
@@ -581,8 +737,24 @@ export function renderGameScene(
   }
 
   // 10. ANIMATED WATER WAVE CRESTS
-  const waveSpeed = state.location === 'river' ? 18 : state.location === 'deepsea' ? 11 : 5;
-  ctx.fillStyle = `rgba(255, 255, 255, ${0.18 + (1 - nightFactor) * 0.14})`;
+  const waveSpeed =
+    state.location === 'river'
+      ? 18
+      : state.location === 'deepsea'
+        ? 11
+        : state.location === 'swamp'
+          ? 3
+          : state.location === 'volcano'
+            ? 4
+            : state.location === 'fjord'
+              ? 6
+              : 5;
+  ctx.fillStyle =
+    state.location === 'volcano'
+      ? `rgba(255, 168, 92, ${0.16 + duskOrNight * 0.14})`
+      : state.location === 'swamp'
+        ? `rgba(176, 232, 190, ${0.14 + (1 - nightFactor) * 0.1})`
+        : `rgba(255, 255, 255, ${0.18 + (1 - nightFactor) * 0.14})`;
   for (let i = 0; i < 16; i++) {
     const wx = Math.floor(((i * 37 + t * waveSpeed + (i % 3) * 14) % (vw + 24)) - 12);
     const wy = waterY + 4 + ((i * 19) % Math.max(12, waterH - 12));
@@ -702,15 +874,61 @@ export function renderGameScene(
     }
   }
 
-  // 14. FOREGROUND REEDS (Lake) OR LIGHTHOUSE BEAM (Deep Sea)
+  // 14. FOREGROUND REEDS (Lake) OR FOG / SWAMP MIST
   if (state.location === 'lake') {
     drawForegroundReeds(ctx, vw, vh, t, duskOrNight);
   } else if (state.location === 'deepsea') {
     drawFogLayer(ctx, vw, waterY, t, duskOrNight);
+  } else if (state.location === 'swamp') {
+    drawSwampMistLayer(ctx, vw, waterY, t, duskOrNight);
   }
 
-  // 15. DUSK & NIGHT FIREFLIES
-  if (duskOrNight > 0.25 && state.rainIntensity < 0.5 && state.location !== 'deepsea') {
+  // 15. LOCATION-SPECIFIC AMBIENT PARTICLES (Fireflies / Swamp Spores / Snowflakes / Rising Embers)
+  if (state.location === 'swamp') {
+    // Drifting emerald-gold fireflies & glowing spores at all times of day (brighter at dusk/night)
+    const intensity = 0.55 + duskOrNight * 0.45;
+    for (let i = 0; i < state.fireflies.length; i++) {
+      const ff = state.fireflies[i];
+      const fx = Math.round(ff.x + Math.sin(t * ff.speed + ff.phase) * 9);
+      const fy = Math.round(ff.y + Math.cos(t * ff.speed * 1.15 + ff.phase) * 5);
+      const glow = (0.4 + 0.6 * Math.sin(t * 2.8 + ff.phase * 2)) * intensity;
+      const isSpore = i % 2 === 0;
+      ctx.fillStyle = isSpore
+        ? `rgba(128, 255, 168, ${(glow * 0.36).toFixed(2)})`
+        : `rgba(232, 255, 128, ${(glow * 0.36).toFixed(2)})`;
+      ctx.fillRect(fx - 1, fy - 1, 3, 3);
+      ctx.fillStyle = isSpore
+        ? `rgba(194, 255, 212, ${glow.toFixed(2)})`
+        : `rgba(255, 255, 184, ${glow.toFixed(2)})`;
+      ctx.fillRect(fx, fy, 1, 1);
+    }
+  } else if (state.location === 'fjord') {
+    // Gentle falling pixel snowflakes
+    for (const flake of state.snowflakes) {
+      const sx = Math.round(flake.x);
+      const sy = Math.round(flake.y);
+      ctx.fillStyle = 'rgba(238, 249, 255, 0.85)';
+      ctx.fillRect(sx, sy, flake.size, flake.size);
+    }
+  } else if (state.location === 'volcano') {
+    // Rising warm glowing magma embers & sparks
+    for (let i = 0; i < state.embers.length; i++) {
+      const ember = state.embers[i];
+      const ex = Math.round(ember.x);
+      const ey = Math.round(ember.y);
+      const pulse = 0.55 + 0.45 * Math.sin(t * 5.2 + ember.phase);
+      const alpha = pulse * (0.65 + duskOrNight * 0.35);
+      ctx.fillStyle =
+        i % 3 === 0
+          ? `rgba(255, 232, 118, ${alpha.toFixed(2)})`
+          : `rgba(255, 112, 48, ${alpha.toFixed(2)})`;
+      ctx.fillRect(ex, ey, ember.size, ember.size);
+      if (ember.size === 2) {
+        ctx.fillStyle = `rgba(255, 150, 56, ${(alpha * 0.3).toFixed(2)})`;
+        ctx.fillRect(ex - 1, ey - 1, 4, 4);
+      }
+    }
+  } else if (duskOrNight > 0.25 && state.rainIntensity < 0.5 && state.location !== 'deepsea') {
     for (const ff of state.fireflies) {
       const fx = Math.round(ff.x + Math.sin(t * ff.speed + ff.phase) * 8);
       const fy = Math.round(ff.y + Math.cos(t * ff.speed * 1.3 + ff.phase) * 4);
@@ -722,8 +940,8 @@ export function renderGameScene(
     }
   }
 
-  // 16. COZY RAIN EFFECT
-  if (state.rainIntensity > 0.05) {
+  // 16. COZY RAIN EFFECT (skipped visually in fjord where snow falls instead)
+  if (state.rainIntensity > 0.05 && state.location !== 'fjord') {
     ctx.fillStyle = `rgba(204, 232, 250, ${(0.55 * state.rainIntensity).toFixed(2)})`;
     for (const drop of state.raindrops) {
       const dx = Math.round(drop.x);
@@ -917,6 +1135,163 @@ function drawLocationBackdrop(
     }
     ctx.closePath();
     ctx.fill();
+  } else if (location === 'swamp') {
+    // Misty distant bayou ridge
+    ctx.fillStyle = rgbStr(hillFar);
+    for (let x = 0; x < vw; x += 4) {
+      const h = Math.floor(11 + Math.sin(x * 0.024) * 5 + Math.cos(x * 0.017) * 4);
+      ctx.fillRect(x, waterY - h, 4, h);
+    }
+
+    // Muddy mossy swamp bank
+    ctx.fillStyle = rgbStr(hillNear);
+    ctx.fillRect(0, waterY - 7, vw, 7);
+
+    // Silhouetted weeping willows with gently swaying hanging moss curtains
+    const willows = [24, 96, 174, 218];
+    for (let i = 0; i < willows.length; i++) {
+      const wx = willows[i];
+      if (wx > vw - 8) continue;
+      const trunkH = 22 + (i % 2) * 5;
+      // Gnarled trunk + roots
+      ctx.fillStyle = '#241c18';
+      ctx.fillRect(wx - 2, waterY - trunkH, 5, trunkH - 3);
+      ctx.fillRect(wx - 5, waterY - 6, 11, 3);
+      // Drooping canopy
+      ctx.fillStyle = rgbStr(hillNear);
+      ctx.fillRect(wx - 14, waterY - trunkH - 8, 29, 9);
+      ctx.fillRect(wx - 10, waterY - trunkH - 12, 21, 5);
+      // Hanging Spanish moss strands swaying gently
+      const sway = Math.round(Math.sin(t * 1.1 + i * 1.7) * 1);
+      ctx.fillStyle = duskOrNight > 0.4 ? '#22473a' : '#4a7a5c';
+      for (let m = -12; m <= 12; m += 4) {
+        const len = 8 + Math.abs((m * 3 + i * 5) % 9);
+        ctx.fillRect(wx + m + sway, waterY - trunkH, 2, len);
+      }
+    }
+
+    // Glowing emerald & chartreuse swamp mushrooms nestled along the bank!
+    const shrooms = [14, 48, 128, 158, 200];
+    const glowBoost = 0.55 + duskOrNight * 0.45;
+    for (let i = 0; i < shrooms.length; i++) {
+      const mx = shrooms[i];
+      if (mx > vw - 6) continue;
+      const pulse = (0.75 + 0.25 * Math.sin(t * 2.4 + i * 1.5)) * glowBoost;
+      // Soft halo around mushroom cap
+      ctx.fillStyle =
+        i % 2 === 0
+          ? `rgba(110, 255, 190, ${(0.28 * pulse).toFixed(2)})`
+          : `rgba(205, 255, 110, ${(0.26 * pulse).toFixed(2)})`;
+      ctx.fillRect(mx - 2, waterY - 12, 9, 7);
+      // Stem + glowing pixel cap
+      ctx.fillStyle = '#c4d9c0';
+      ctx.fillRect(mx + 2, waterY - 7, 1, 3);
+      ctx.fillStyle = i % 2 === 0 ? '#5ef2b6' : '#c6f567';
+      ctx.fillRect(mx, waterY - 9, 5, 2);
+      ctx.fillRect(mx + 1, waterY - 10, 3, 1);
+    }
+  } else if (location === 'fjord') {
+    // Shimmering Aurora Borealis (Kuzey Işıkları) ribbon across the dusk/night sky!
+    if (duskOrNight > 0.15) {
+      const auroraAlpha = Math.min(1, duskOrNight * 1.15);
+      for (let x = 0; x < vw; x += 3) {
+        const wave1 = Math.sin(x * 0.032 + t * 0.65) * 9 + Math.cos(x * 0.018 - t * 0.4) * 6;
+        const baseY = Math.floor(waterY * 0.24 + wave1);
+        const curtainH = Math.floor(18 + 10 * Math.sin(x * 0.045 + t * 0.9));
+        // Emerald green lower ribbon
+        ctx.fillStyle = `rgba(68, 245, 178, ${(0.22 * auroraAlpha).toFixed(2)})`;
+        ctx.fillRect(x, baseY, 3, curtainH);
+        // Bright cyan core
+        ctx.fillStyle = `rgba(102, 232, 255, ${(0.18 * auroraAlpha).toFixed(2)})`;
+        ctx.fillRect(x, baseY + 3, 3, Math.max(4, Math.floor(curtainH * 0.5)));
+        // Ethereal violet upper veil
+        ctx.fillStyle = `rgba(168, 118, 255, ${(0.14 * auroraAlpha).toFixed(2)})`;
+        ctx.fillRect(x, baseY - 6, 3, 8);
+      }
+    }
+
+    // Jagged snow-capped glacial fjord mountains
+    for (let x = 0; x < vw; x += 2) {
+      const peak = Math.floor(
+        18 +
+          Math.abs(Math.sin(x * 0.025 + 0.3)) * 28 +
+          Math.abs(Math.cos(x * 0.052)) * 12
+      );
+      const topY = waterY - peak;
+      ctx.fillStyle = rgbStr(hillFar);
+      ctx.fillRect(x, topY, 2, peak);
+      // Crisp pixel snowcap on upper slopes
+      const snowDepth = Math.min(peak, Math.floor(peak * 0.38) + (x % 4 === 0 ? 2 : 0));
+      if (peak > 22) {
+        ctx.fillStyle = duskOrNight > 0.5 ? '#b8d7f0' : '#edf7ff';
+        ctx.fillRect(x, topY, 2, snowDepth);
+      }
+    }
+
+    // Closer icy glacier cliff & snowy shelf
+    ctx.fillStyle = rgbStr(hillNear);
+    ctx.fillRect(0, waterY - 8, vw, 8);
+    ctx.fillStyle = duskOrNight > 0.5 ? '#88b8d9' : '#d8f0ff';
+    ctx.fillRect(0, waterY - 9, vw, 2);
+    // Frosted pines on left rocky spur
+    const pines = [14, 28, 42, vw - 22, vw - 10];
+    for (const px of pines) {
+      ctx.fillStyle = '#25445c';
+      ctx.fillRect(px - 2, waterY - 15, 5, 7);
+      ctx.fillRect(px - 1, waterY - 19, 3, 4);
+      ctx.fillStyle = '#dff2ff';
+      ctx.fillRect(px - 1, waterY - 19, 2, 2);
+    }
+  } else if (location === 'volcano') {
+    // Warm volcanic horizon glow (dramatic at sunset & night!)
+    const magmaGlow = 0.25 + duskOrNight * 0.45;
+    ctx.fillStyle = `rgba(255, 92, 34, ${(magmaGlow * 0.34).toFixed(2)})`;
+    ctx.fillRect(0, waterY - 26, vw, 26);
+
+    // Distant jagged volcanic caldera & obsidian cliffs
+    ctx.fillStyle = rgbStr(hillFar);
+    for (let x = 0; x < vw; x += 2) {
+      // Tall dramatic caldera cone on the right side
+      const distFromPeak = Math.abs(x - vw * 0.72);
+      const cone = Math.max(0, 44 - distFromPeak * 0.65);
+      const craterDip = distFromPeak < 10 ? 7 : 0;
+      const ridge = Math.abs(Math.sin(x * 0.03)) * 16 + Math.abs(Math.cos(x * 0.06)) * 7;
+      const h = Math.floor(Math.max(ridge + 6, cone - craterDip));
+      ctx.fillRect(x, waterY - h, 2, h);
+    }
+
+    // Glowing crater magma pool at top of caldera
+    const craterX = Math.floor(vw * 0.72);
+    const pulse = 0.78 + 0.22 * Math.sin(t * 2.8);
+    ctx.fillStyle = `rgba(255, 118, 36, ${(0.55 * pulse).toFixed(2)})`;
+    ctx.fillRect(craterX - 10, waterY - 41, 20, 6);
+    ctx.fillStyle = '#ff6a24';
+    ctx.fillRect(craterX - 8, waterY - 38, 16, 3);
+    ctx.fillStyle = '#ffd15c';
+    ctx.fillRect(craterX - 5, waterY - 38, 10, 2);
+
+    // Glowing lava veins cascading down the dark cliffs
+    const veins = [
+      { x: craterX - 6, topY: waterY - 36, len: 32 },
+      { x: craterX + 4, topY: waterY - 35, len: 31 },
+      { x: 46, topY: waterY - 20, len: 18 },
+      { x: 112, topY: waterY - 17, len: 15 },
+    ];
+    for (let v = 0; v < veins.length; v++) {
+      const vein = veins[v];
+      for (let step = 0; step < vein.len; step += 2) {
+        const vx = vein.x + Math.round(Math.sin(step * 0.25 + v) * 2);
+        const vy = vein.topY + step;
+        ctx.fillStyle = '#d9361e';
+        ctx.fillRect(vx - 1, vy, 3, 2);
+        ctx.fillStyle = (step + Math.floor(t * 4)) % 6 < 3 ? '#ff9f38' : '#ff5524';
+        ctx.fillRect(vx, vy, 1, 2);
+      }
+    }
+
+    // Near dark obsidian shoreline ledge
+    ctx.fillStyle = rgbStr(hillNear);
+    ctx.fillRect(0, waterY - 5, vw, 5);
   }
 }
 
@@ -974,6 +1349,74 @@ function drawWaterDecorations(
       ctx.fillStyle = `rgba(105, 255, 232, ${(pulse * 0.72).toFixed(2)})`;
       ctx.fillRect(px, py, i % 4 === 0 ? 2 : 1, 1);
     }
+  } else if (location === 'swamp') {
+    // Mossy swamp lily pads & faint bioluminescent water spores
+    const pads = [
+      { x: vw - 44, y: waterY + 14, glow: true },
+      { x: 20, y: waterY + 26, glow: false },
+      { x: vw - 22, y: waterY + 30, glow: true },
+    ];
+    for (const pad of pads) {
+      const bob = Math.round(Math.sin(t * 1.4 + pad.x) * 1);
+      ctx.fillStyle = '#1e4a38';
+      ctx.fillRect(pad.x, pad.y + bob, 13, 4);
+      ctx.fillStyle = '#367554';
+      ctx.fillRect(pad.x + 1, pad.y + bob, 10, 3);
+      if (pad.glow) {
+        const pulse = 0.55 + 0.45 * Math.sin(t * 2.5 + pad.x);
+        ctx.fillStyle = `rgba(148, 255, 178, ${pulse.toFixed(2)})`;
+        ctx.fillRect(pad.x + 5, pad.y - 1 + bob, 2, 2);
+      }
+    }
+  } else if (location === 'fjord') {
+    // Drifting floating pixel ice floes across the glacial fjord water!
+    const floes = [
+      { baseX: 34, y: waterY + 10, w: 18, h: 4, speed: 1.6 },
+      { baseX: 138, y: waterY + 18, w: 24, h: 5, speed: 1.2 },
+      { baseX: 202, y: waterY + 8, w: 15, h: 4, speed: 1.9 },
+      { baseX: 96, y: waterY + 34, w: 20, h: 4, speed: 1.0 },
+    ];
+    for (let i = 0; i < floes.length; i++) {
+      const f = floes[i];
+      const fx = Math.floor(((f.baseX + t * f.speed) % (vw + 30)) - 15);
+      const bob = Math.round(Math.sin(t * 1.6 + i * 1.4) * 1);
+      // Underwater ice shadow
+      ctx.fillStyle = 'rgba(20, 62, 98, 0.45)';
+      ctx.fillRect(fx - 1, f.y + f.h + bob, f.w + 2, 2);
+      // Ice edge + bright frosty top
+      ctx.fillStyle = '#92cde8';
+      ctx.fillRect(fx, f.y + 1 + bob, f.w, f.h - 1);
+      ctx.fillStyle = '#e8f7ff';
+      ctx.fillRect(fx + 1, f.y + bob, f.w - 2, f.h - 2);
+    }
+  } else if (location === 'volcano') {
+    // Glowing amber/crimson lava reflections shimmering on dark obsidian water!
+    const craterX = Math.floor(vw * 0.72);
+    for (let row = 0; row < 12; row++) {
+      const ry = waterY + 3 + row * 4;
+      const rw = Math.max(4, 24 - row + Math.round(Math.sin(t * 2.4 + row) * 3));
+      const rx = craterX - Math.floor(rw / 2) + Math.round(Math.sin(t * 1.8 + row * 0.8) * 2);
+      const alpha = (0.38 + nightFactor * 0.25) * (1 - row / 14);
+      ctx.fillStyle =
+        row % 2 === 0
+          ? `rgba(255, 118, 42, ${alpha.toFixed(2)})`
+          : `rgba(255, 190, 74, ${(alpha * 0.8).toFixed(2)})`;
+      ctx.fillRect(rx, ry, rw, 2);
+    }
+    // Small dark basalt rocks peeking out of the lagoon
+    const rocks = [
+      { x: vw - 38, y: waterY + 16 },
+      { x: 16, y: waterY + 30 },
+    ];
+    for (const rk of rocks) {
+      ctx.fillStyle = '#1b1114';
+      ctx.fillRect(rk.x, rk.y, 12, 5);
+      ctx.fillStyle = '#382226';
+      ctx.fillRect(rk.x + 2, rk.y - 2, 8, 3);
+      // Tiny glowing magma fissure on rock
+      ctx.fillStyle = '#ff6b2b';
+      ctx.fillRect(rk.x + 5, rk.y, 2, 2);
+    }
   }
 }
 
@@ -1018,5 +1461,22 @@ function drawFogLayer(
     ctx.fillStyle = `rgba(${fogRgb}, 0.16)`;
     ctx.fillRect(fx, fy, 68, 6);
     ctx.fillRect(fx + 10, fy - 3, 46, 3);
+  }
+}
+
+function drawSwampMistLayer(
+  ctx: CanvasRenderingContext2D,
+  vw: number,
+  waterY: number,
+  t: number,
+  duskOrNight: number
+) {
+  const mistRgb = duskOrNight > 0.45 ? '92, 168, 138' : '168, 212, 184';
+  for (let i = 0; i < 4; i++) {
+    const fx = Math.floor(((i * 76 + t * (2.6 + i * 0.7)) % (vw + 96)) - 48);
+    const fy = waterY - 6 + (i % 2) * 5;
+    ctx.fillStyle = `rgba(${mistRgb}, 0.14)`;
+    ctx.fillRect(fx, fy, 70, 5);
+    ctx.fillRect(fx + 12, fy - 3, 44, 3);
   }
 }

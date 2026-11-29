@@ -2,7 +2,14 @@ export type TimeOfDay = 'morning' | 'sunset' | 'night';
 export type WeatherType = 'clear' | 'rain';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 export type FishBehavior = 'steady' | 'darting' | 'sinker' | 'floater' | 'chaotic';
-export type LocationId = 'lake' | 'river' | 'coral' | 'deepsea';
+export type LocationId =
+  | 'lake'
+  | 'river'
+  | 'coral'
+  | 'deepsea'
+  | 'swamp'
+  | 'fjord'
+  | 'volcano';
 export type ClothingSlot = 'hat' | 'top' | 'bottom' | 'shoes';
 export type GameTab = 'fish' | 'encyclopedia' | 'shop' | 'wardrobe' | 'locations';
 export type FishingPhase =
@@ -136,7 +143,15 @@ export interface FishSpecies {
     | 'swordfish'
     | 'squid'
     | 'jellyfish'
-    | 'leviathan';
+    | 'leviathan'
+    | 'frogfish'
+    | 'ghostcat'
+    | 'swampdragon'
+    | 'cod'
+    | 'herring'
+    | 'iceray'
+    | 'auroraleviathan'
+    | 'phoenix';
 }
 
 export interface FishRecord {

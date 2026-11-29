@@ -993,6 +993,210 @@ export function drawFishSprite(
       }
       break;
     }
+
+    case 'frogfish': {
+      // Plump spotted swamp frogfish with broad jaw & lure spine
+      p(2, 10, 4, 5, out);
+      p(5, 7, 13, 11, out);
+      p(16, 9, 4, 8, out);
+      // Lure antenna on forehead
+      p(17, 5, 2, 3, acc);
+      p(19, 4, 2, 2, acc);
+      // Tail & plump body fill
+      p(3, 11, 3, 3, c2);
+      p(6, 8, 11, 9, c1);
+      p(16, 10, 3, 6, c1);
+      p(7, 14, 9, 3, bel);
+      // Mottled swamp spots
+      p(8, 9, 2, 2, acc);
+      p(12, 11, 2, 2, c2);
+      p(9, 13, 2, 1, acc);
+      p(14, 9, 1, 1, acc);
+      // Wide frog mouth + expressive eye
+      p(17, 14, 2, 1, out);
+      if (!silhouette) {
+        p(16, 10, 2, 2, '#1d1912');
+        p(16, 10, 1, 1, '#e8ff9c');
+      }
+      break;
+    }
+
+    case 'ghostcat': {
+      // Translucent spectral swamp catfish with trailing ghostly fins & long barbels
+      p(1, 11, 5, 4, out);
+      p(4, 9, 7, 7, out);
+      p(9, 7, 9, 9, out);
+      p(16, 9, 4, 6, out);
+      // Spectral misty tail wisps
+      p(2, 12, 4, 2, acc);
+      p(5, 10, 5, 5, c2);
+      p(10, 8, 7, 7, c1);
+      p(16, 10, 3, 4, c1);
+      p(11, 12, 6, 3, bel);
+      // Ethereal glowing spine & whiskers
+      p(11, 7, 4, 1, acc);
+      p(19, 12, 3, 1, acc);
+      p(18, 15, 3, 1, acc);
+      p(15, 16, 2, 2, c2);
+      if (!silhouette) {
+        p(16, 10, 2, 2, '#ffffff');
+        p(17, 10, 1, 1, '#7cf7e4');
+      }
+      break;
+    }
+
+    case 'swampdragon': {
+      // Ancient mossy horned swamp dragon with glowing lime-emerald spines
+      p(2, 12, 5, 5, out);
+      p(5, 8, 7, 8, out);
+      p(10, 10, 6, 6, out);
+      p(14, 5, 7, 9, out);
+      // Antler-like mossy horns & glowing dorsal moss
+      p(15, 3, 2, 3, acc);
+      p(18, 2, 2, 4, acc);
+      p(7, 6, 3, 2, acc);
+      p(11, 8, 3, 2, acc);
+      // Coiled scaly body
+      p(3, 13, 4, 3, c2);
+      p(6, 9, 5, 6, c1);
+      p(11, 11, 4, 4, c1);
+      p(15, 6, 5, 7, c1);
+      // Belly plates & bioluminescent swamp runes
+      p(15, 10, 4, 3, bel);
+      p(7, 11, 2, 1, acc);
+      p(12, 12, 2, 1, acc);
+      if (!silhouette) {
+        p(18, 7, 2, 2, '#d6ff66');
+        p(19, 7, 1, 1, '#ffffff');
+      }
+      break;
+    }
+
+    case 'cod': {
+      // Sturdy Arctic cod with triple dorsal ridge, chin barbel & frost speckles
+      p(2, 9, 4, 6, out);
+      p(5, 7, 13, 10, out);
+      p(16, 9, 5, 7, out);
+      // Dorsal fins
+      p(8, 5, 3, 2, c2);
+      p(12, 5, 3, 2, c2);
+      // Body fill
+      p(3, 10, 3, 4, c2);
+      p(6, 8, 11, 8, c1);
+      p(16, 10, 4, 5, c1);
+      p(7, 13, 11, 3, bel);
+      // Lateral ice line & speckles
+      p(7, 11, 8, 1, acc);
+      p(9, 9, 1, 1, acc);
+      p(13, 9, 1, 1, acc);
+      // Signature cod chin barbel
+      p(18, 15, 1, 2, bel);
+      if (!silhouette) {
+        p(17, 10, 2, 2, '#161f29');
+        p(17, 10, 1, 1, '#ffffff');
+      }
+      break;
+    }
+
+    case 'herring': {
+      // Sleek, fast silver-blue glacial herring with sharp forked tail
+      p(2, 8, 3, 3, out);
+      p(2, 13, 3, 3, out);
+      p(4, 10, 3, 4, out);
+      p(6, 9, 13, 6, out);
+      p(18, 10, 3, 4, out);
+      // Forked tail fill
+      p(3, 9, 2, 2, c2);
+      p(3, 13, 2, 2, c2);
+      p(5, 11, 2, 2, c2);
+      // Streamlined shimmering body
+      p(7, 10, 11, 4, c1);
+      p(18, 11, 2, 2, c1);
+      p(8, 12, 10, 2, bel);
+      p(9, 10, 6, 1, acc);
+      if (!silhouette) {
+        p(18, 11, 1, 1, '#101d2b');
+      }
+      break;
+    }
+
+    case 'iceray': {
+      // Faceted crystalline ice manta ray with glowing frost core & slender tail
+      p(2, 11, 6, 2, out);
+      p(6, 8, 12, 8, out);
+      p(9, 4, 6, 16, out);
+      p(17, 10, 4, 4, out);
+      // Tail + diamond ice wings
+      p(2, 11, 5, 2, c2);
+      p(7, 9, 10, 6, c1);
+      p(10, 5, 4, 14, c1);
+      p(17, 11, 3, 2, c1);
+      // Glowing crystalline facets
+      p(10, 9, 4, 6, acc);
+      p(11, 10, 2, 4, bel);
+      p(11, 6, 2, 2, acc);
+      p(11, 16, 2, 2, acc);
+      if (!silhouette) {
+        p(17, 11, 1, 1, '#1b3d5c');
+        p(17, 12, 1, 1, '#ffffff');
+      }
+      break;
+    }
+
+    case 'auroraleviathan': {
+      // Majestic shimmering Northern Lights Leviathan with prismatic aurora crest
+      p(2, 12, 5, 5, out);
+      p(5, 8, 8, 8, out);
+      p(11, 10, 6, 6, out);
+      p(15, 5, 7, 9, out);
+      // Shimmering aurora crown & ribbon fins (emerald, cyan, soft violet)
+      p(6, 5, 4, 3, acc);
+      p(10, 7, 3, 3, '#c894ff');
+      p(16, 2, 2, 4, acc);
+      p(19, 3, 2, 3, '#c894ff');
+      // Body fill
+      p(3, 13, 4, 3, c2);
+      p(6, 9, 6, 6, c1);
+      p(11, 11, 5, 4, c1);
+      p(16, 6, 5, 7, c1);
+      // Prismatic aurora stripes
+      p(7, 10, 3, 2, acc);
+      p(12, 12, 3, 1, '#c894ff');
+      p(17, 10, 3, 2, bel);
+      if (!silhouette) {
+        p(19, 7, 2, 2, '#9effea');
+        p(20, 7, 1, 1, '#ffffff');
+      }
+      break;
+    }
+
+    case 'phoenix': {
+      // Blazing golden-crimson Phoenix Firefish with swept flame-wing fins & fiery tail
+      p(1, 7, 5, 4, out);
+      p(1, 13, 5, 4, out);
+      p(4, 9, 4, 6, out);
+      p(7, 6, 11, 12, out);
+      p(17, 8, 4, 8, out);
+      // Flame crest on crown & back
+      p(10, 3, 5, 4, acc);
+      p(14, 4, 4, 3, c2);
+      // Flowing flame tail plumes
+      p(2, 8, 3, 2, acc);
+      p(2, 14, 3, 2, acc);
+      p(4, 10, 4, 4, c2);
+      // Radiant golden-crimson body
+      p(8, 7, 9, 10, c1);
+      p(17, 9, 3, 6, c1);
+      // Glowing amber wing fin & golden belly
+      p(9, 10, 6, 4, acc);
+      p(11, 11, 3, 2, bel);
+      p(10, 15, 7, 2, bel);
+      if (!silhouette) {
+        p(18, 10, 2, 2, '#fff9bd');
+        p(19, 10, 1, 1, '#ffffff');
+      }
+      break;
+    }
   }
 
   ctx.restore();
@@ -1064,9 +1268,23 @@ export function drawGearIcon(
       px(ctx, 6, 13, 3, 3, out);
       px(ctx, 7, 14, 1, 1, acc);
     }
-    // Line + bobber
+    // Line + bobber (glows uniquely for tiers 4-7!)
     px(ctx, 15, 5, 1, 8, '#e8f4fa');
-    px(ctx, 14, 13, 3, 2, item.tier >= 4 ? '#75f5ff' : '#d9483b');
+    const bobberCol =
+      item.id === 'rod_obsidian'
+        ? '#ff7336'
+        : item.id === 'rod_glacial'
+          ? '#a8f6ff'
+          : item.id === 'rod_willow'
+            ? '#9cff6b'
+            : item.tier >= 4
+              ? '#75f5ff'
+              : '#d9483b';
+    px(ctx, 14, 13, 3, 2, bobberCol);
+    if (item.tier >= 5) {
+      px(ctx, 15, 4, 1, 1, acc);
+      px(ctx, 12, 4, 1, 1, '#ffffff');
+    }
   } else if (item.category === 'hook') {
     // Gleaming curved pixel fishing hook (Kanca)
     px(ctx, 10, 3, 4, 3, out);
@@ -1079,9 +1297,13 @@ export function drawGearIcon(
     px(ctx, 6, 11, 1, 3, col); // hook tip
     px(ctx, 7, 10, 2, 2, acc); // sharp barb shine
     if (item.tier >= 3) {
-      // Extra metallic sparkle on Gold / Master hooks
+      // Extra metallic / elemental sparkle on high-tier hooks
       px(ctx, 14, 7, 1, 1, '#ffffff');
       px(ctx, 4, 9, 1, 1, acc);
+    }
+    if (item.tier >= 5) {
+      px(ctx, 15, 11, 1, 1, acc);
+      px(ctx, 9, 17, 1, 1, '#ffffff');
     }
   } else {
     // Distinct pixel icons for each Bait (Yem)
@@ -1116,8 +1338,46 @@ export function drawGearIcon(
       px(ctx, 12, 10, 1, 2, acc);
       px(ctx, 6, 8, 1, 1, '#1c120d'); // eye
       px(ctx, 4, 5, 2, 1, acc); // whisker
+    } else if (item.id === 'bait_firefly') {
+      // Glowing swamp firefly lantern bait
+      px(ctx, 7, 3, 6, 3, out);
+      px(ctx, 8, 4, 4, 1, '#9e6b3b'); // cork
+      px(ctx, 5, 6, 10, 10, out);
+      px(ctx, 6, 7, 8, 8, '#284a3b'); // jar glass
+      px(ctx, 8, 9, 4, 4, col); // glowing firefly core
+      px(ctx, 9, 10, 2, 2, acc); // bright center
+      px(ctx, 7, 8, 2, 1, '#d8ffe8'); // tiny wing
+      px(ctx, 4, 8, 1, 1, col);
+      px(ctx, 15, 11, 1, 1, acc);
+    } else if (item.id === 'bait_krill') {
+      // Frost-dusted Arctic Krill bait
+      px(ctx, 4, 7, 9, 4, out);
+      px(ctx, 10, 9, 6, 5, out);
+      px(ctx, 7, 12, 6, 4, out);
+      px(ctx, 5, 8, 7, 2, col);
+      px(ctx, 11, 10, 4, 3, col);
+      px(ctx, 8, 13, 4, 2, acc);
+      px(ctx, 7, 8, 2, 1, '#ffffff'); // frost shimmer
+      px(ctx, 5, 9, 1, 1, '#102436'); // eye
+      px(ctx, 3, 6, 2, 1, acc); // frost antennae
+      px(ctx, 15, 6, 1, 1, '#ffffff');
+      px(ctx, 14, 5, 1, 1, acc);
+    } else if (item.id === 'bait_phoenix') {
+      // Blazing golden-crimson Phoenix Essence feather lure
+      px(ctx, 9, 3, 4, 4, out);
+      px(ctx, 6, 5, 9, 8, out);
+      px(ctx, 5, 9, 8, 7, out);
+      px(ctx, 4, 14, 4, 3, out);
+      px(ctx, 7, 6, 7, 6, col); // crimson flame
+      px(ctx, 6, 10, 6, 5, col);
+      px(ctx, 9, 6, 4, 5, acc); // golden core
+      px(ctx, 8, 10, 3, 3, acc);
+      px(ctx, 10, 7, 2, 2, '#fff9bd'); // white-hot center
+      px(ctx, 5, 15, 2, 1, '#f5d469'); // quill
+      px(ctx, 15, 4, 1, 1, acc);
+      px(ctx, 4, 7, 1, 1, '#fff9bd');
     } else {
-      // Glowing Legendary Crystal Lure
+      // Glowing Crystal Lure (bait_crystal)
       px(ctx, 9, 2, 2, 3, '#f5d469');
       px(ctx, 8, 5, 4, 11, out);
       px(ctx, 6, 7, 8, 7, out);
